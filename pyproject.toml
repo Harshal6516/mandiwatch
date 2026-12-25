@@ -1,0 +1,36 @@
+[project]
+name = "mandiwatch"
+version = "0.1.0"
+description = "Indian mandi, wholesale and retail food prices in one tested database"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "holidays>=0.111",
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mandiwatch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
