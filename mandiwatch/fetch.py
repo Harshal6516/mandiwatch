@@ -47,15 +47,23 @@ class Fetcher:
         params: dict | None = None,
         body: dict | None = None,
         headers: dict | None = None,
+        secret_params: dict | None = None,
+        check: Callable[[dict], None] | None = None,
     ) -> dict:
-        """Return the JSON at `url`, from disk if this exact request was saved before."""
+        """Return the JSON at `url`, from disk if this exact request was saved before.
+
+        `secret_params` are sent but never recorded or shown in errors. `check` may raise to
+        refuse an answer, which is then not saved.
+        """
         path = f"{source}/{name}.json"
         request = {"method": method, "url": url, "params": params, "body": body}
         saved = self._saved(path, request)
         if saved is not None:
             return json.loads(saved)
-        content = self._request(request, headers)
+        content = self._request(request, headers, secret_params)
         data = json.loads(content)
+        if check is not None:
+            check(data)
         self._save(source, path, request, content)
         return data
 
@@ -64,7 +72,7 @@ class Fetcher:
         path = f"{source}/{name}.csv"
         request = {"method": "GET", "url": url, "params": None, "body": None}
         if self._saved(path, request) is None:
-            content = self._request(request, None)
+            content = self._request(request)
             header = next(csv.reader(io.StringIO(content.decode("utf-8-sig"))), [])
             missing = [column for column in required_columns if column not in header]
             if missing:
@@ -82,7 +90,9 @@ class Fetcher:
         content = file.read_bytes()
         return content if hashlib.sha256(content).hexdigest() == entry["sha256"] else None
 
-    def _request(self, request: dict, headers: dict | None) -> bytes:
+    def _request(
+        self, request: dict, headers: dict | None = None, secret_params: dict | None = None
+    ) -> bytes:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             wait = self._last_request + self.min_interval_s - time.monotonic()
             if wait > 0:
@@ -93,7 +103,7 @@ class Fetcher:
                 response = self.client.request(
                     request["method"],
                     request["url"],
-                    params=request["params"],
+                    params={**(request["params"] or {}), **(secret_params or {})},
                     json=request["body"],
                     headers={"User-Agent": USER_AGENT, **(headers or {})},
                     follow_redirects=True,
@@ -106,8 +116,14 @@ class Fetcher:
             self.last_headers = response.headers
             retryable = response.status_code == 429 or response.status_code >= 500
             if not retryable or attempt == MAX_ATTEMPTS:
-                response.raise_for_status()
-                return response.content
+                if response.is_success:
+                    return response.content
+                # Built by hand because httpx's own message shows the full address.
+                raise httpx.HTTPStatusError(
+                    f"{response.status_code} {response.reason_phrase} from {request['url']}",
+                    request=response.request,
+                    response=response,
+                )
             retry_after = response.headers.get("Retry-After", "")
             self.sleep(int(retry_after) if retry_after.isdigit() else backoff)
         raise AssertionError("unreachable")

@@ -140,3 +140,26 @@ def test_manifest_has_no_secret(tmp_path):
     line = json.loads(text)
     assert line["path"] == "src/a.json"
     assert {"url", "method", "params", "body", "fetched_at", "sha256", "bytes"} <= line.keys()
+
+
+def test_secret_params_are_sent_but_never_recorded(tmp_path):
+    seen = []
+
+    def handler(request):
+        seen.append(dict(request.url.params))
+        return httpx.Response(200, json={"rows": []})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    fetcher = Fetcher(client, tmp_path, min_interval_s=0)
+    secret = {"api-key": "abc123"}
+    fetcher.get_json("src", "a", "GET", URL, params={"limit": 5}, secret_params=secret)
+    assert seen == [{"limit": "5", "api-key": "abc123"}]
+    assert "abc123" not in (tmp_path / "manifest.jsonl").read_text()
+
+
+def test_secret_params_are_not_in_error_messages(tmp_path):
+    fetcher, _, _ = make(tmp_path, (403, {}))
+    with pytest.raises(httpx.HTTPStatusError) as error:
+        fetcher.get_json("src", "a", "GET", URL, secret_params={"api-key": "abc123"})
+    assert "403" in str(error.value)
+    assert "abc123" not in str(error.value)
