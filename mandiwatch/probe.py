@@ -15,10 +15,6 @@ from mandiwatch.ceda import CedaClient
 from mandiwatch.config import RAW_DIR, ROOT, START_DATE
 from mandiwatch.fetch import Fetcher
 
-SEARCH_WORDS = (
-    "tomato onion potato rice wheat arhar tur green gram moong black gram urd masur lentil bengal"
-).split()
-
 
 def summarise(rows: list[dict]) -> dict:
     """Coverage, spacing, duplicates and price range of a list of price rows."""
@@ -48,22 +44,20 @@ def main() -> None:
         fetcher = Fetcher(client, RAW_DIR)
         ceda = CedaClient(fetcher, os.environ.get("CEDA_API_KEY", "").strip())
 
-        commodities = ceda.commodities()
-        print(f"{len(commodities)} commodities. Possible matches:")
-        for item in commodities:
-            print("  ", item) if any(w in str(item).lower() for w in SEARCH_WORDS) else None
-        states = ceda.geographies()
-        print(f"{len(states)} states:", [(s["state_id"], s["state_name"]) for s in states])
+        names = {c["commodity_id"]: c["commodity_name"] for c in ceda.commodities()}
+        places = ceda.geographies()
+        print(f"{len(names)} commodities, {len(places)} districts")
+        print("States:", sorted({(p["census_state_id"], p["census_state_name"]) for p in places}))
 
-        onion = next(c["id"] for c in commodities if c["name"].strip().lower() == "onion")
-        state = next(s for s in states if s["state_name"].strip().lower() == "maharashtra")
-        nashik = next(d for d in state["districts"] if d["district_name"].lower().startswith("nas"))
-        print("Using", onion, state["state_id"], nashik)
-        where = (onion, state["state_id"])
-        markets = ceda.markets(*where, nashik["district_id"], "price")
+        onion = next(key for key, name in names.items() if name == "Onion")
+        nashik = next(p for p in places if p["census_district_name"].lower().startswith("nashik"))
+        print("Using", onion, nashik)
+        where = (onion, nashik["census_state_id"])
+        district = nashik["census_district_id"]
+        markets = ceda.markets(*where, district, "price")
         print(f"{len(markets)} markets:", markets)
         ids = [m["market_id"] for m in markets]
-        place = {"district_ids": [nashik["district_id"]], "market_ids": ids}
+        place = {"district_ids": [district], "market_ids": ids}
 
         arrivals = ceda.quantities(*where, START_DATE, today, **place)
         totals = Counter()

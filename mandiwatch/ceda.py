@@ -20,10 +20,10 @@ class CedaClient:
         self._headers = {"Authorization": f"Bearer {api_key}"}
 
     def commodities(self) -> list[dict]:
-        return self._call("GET", "commodities", "commodities", None)
+        return self._call("GET", "commodities", None)
 
     def geographies(self) -> list[dict]:
-        return self._call("GET", "geographies", "geographies", None)
+        return self._call("GET", "geographies", None)
 
     def markets(
         self, commodity_id: int, state_id: int, district_id: int, indicator: str
@@ -34,7 +34,7 @@ class CedaClient:
             "district_id": district_id,
             "indicator": indicator,
         }
-        return self._call("POST", "markets", "data", body)
+        return self._call("POST", "markets", body)
 
     def prices(
         self,
@@ -46,7 +46,7 @@ class CedaClient:
         market_ids: list[int] | None = None,
     ) -> list[dict]:
         body = _series_body(commodity_id, state_id, start, end, district_ids, market_ids)
-        return self._call("POST", "prices", "data", body)
+        return self._call("POST", "prices", body)
 
     def quantities(
         self,
@@ -58,9 +58,9 @@ class CedaClient:
         market_ids: list[int] | None = None,
     ) -> list[dict]:
         body = _series_body(commodity_id, state_id, start, end, district_ids, market_ids)
-        return self._call("POST", "quantities", "data", body)
+        return self._call("POST", "quantities", body)
 
-    def _call(self, method: str, endpoint: str, key: str, body: dict | None) -> list[dict]:
+    def _call(self, method: str, endpoint: str, body: dict | None) -> list[dict]:
         name = endpoint
         if body is not None:
             digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:12]
@@ -69,9 +69,11 @@ class CedaClient:
         response = self.fetcher.get_json(
             "ceda", name, method, url, body=body, headers=self._headers
         )
-        rows = response.get(key)
+        # The documentation shows other shapes, but every answer is {"output": {"data": [...]}}.
+        output = response.get("output")
+        rows = output.get("data") if isinstance(output, dict) else None
         if not isinstance(rows, list):
-            raise ValueError(f"{url} returned no '{key}' list; it had {list(response)}")
+            raise ValueError(f"{url} returned no 'output.data' list: {str(response)[:200]}")
         return rows
 
 
