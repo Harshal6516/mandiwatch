@@ -11,7 +11,7 @@ First run with `uv run python -m mandiwatch.probe`, then with single timed reque
 | Unit | Rupees per quintal (state average modal price 1,104 to 1,789 on the days viewed) |
 | Commodities | All 10 are listed, and 36 states |
 | Rate limit | 40 requests an hour |
-| Speed | 8 of 12 single timed requests failed with a 60-second gateway timeout |
+| Speed | 9 of 12 single timed requests failed with a 60-second gateway timeout |
 | Nashik onion | Every request timed out: markets, prices and arrivals, even for one month |
 | Long ranges | Onion 2015 to 2026 timed out for Maharashtra and for Delhi |
 
