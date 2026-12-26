@@ -40,7 +40,8 @@ These use prices from 2015 to 2023.
 
 ## The dashboard
 
-Three Power BI pages, shown here for onion.
+Three Power BI pages, shown here for onion. The [PDF](dashboard/MandiWatch.pdf) has the same pages
+in sharper print.
 
 **1. Farm market to shop.** How much the price grows at each step.
 
