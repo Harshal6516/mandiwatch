@@ -90,8 +90,8 @@ run `uv run python -m mandiwatch.mandi`, and the same again with `--cities`.
 
 ## Open the dashboard
 
-You need Power BI Desktop, which is free and runs on Windows. Run the commands above first, because
-they write the dashboard's tables to `dashboard/data`.
+You need Power BI Desktop, which is free and runs on Windows. The dashboard's tables are already in
+`dashboard/data` (under 1 MB), so you don't need to rebuild anything.
 
 1. Open `dashboard/MandiWatch.pbip`.
 2. Choose **Transform data > Edit parameters** and set `DataFolder` to the full path of your
@@ -151,7 +151,9 @@ The rules that matter most:
 | State wholesale and shop prices: Department of Consumer Affairs, through India Data Portal | Open Data Commons Attribution |
 | City shop prices: World Food Programme, on the Humanitarian Data Exchange | CC BY-IGO |
 
-The data itself is not in this repository.
+The raw files and the full database are not in this repository. `dashboard/data` holds only summary
+tables made from these sources. Most are medians by month. The city shop prices are the World Food
+Programme's own monthly figures, for the cities matched to a mandi.
 
 The code is under the [MIT licence](LICENSE). The data keeps the licences above.
 

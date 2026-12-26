@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 from test_dashboard_export import con  # noqa: F401  (the fixture with every dashboard table)
@@ -112,3 +113,13 @@ def test_no_home_folder_is_stored_in_git():
     )
     assert found.returncode in (0, 1), found.stderr
     assert found.stdout.splitlines() == []
+
+
+def test_git_holds_every_table_the_model_reads_and_no_daily_prices():
+    listed = subprocess.run(
+        ["git", "ls-files", "dashboard/data"], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    stored = {Path(name).stem for name in listed.stdout.splitlines()}
+    model = {path.stem for path in (MODEL / "tables").glob("*.tmdl")}
+    assert model <= stored
+    assert {name for name in stored if not name.startswith(("mart_", "dim_"))} == set()
