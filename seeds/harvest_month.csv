@@ -1,0 +1,59 @@
+commodity_key,season,month,is_main,basis,source_url
+1,South and west,8,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,9,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,12,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,1,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,2,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,3,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,4,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,5,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,South and west,6,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,North and east,1,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,North and east,2,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,North and east,3,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,North and east,4,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,North and east,5,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,North and east,6,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,7,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,8,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,9,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,12,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,1,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,2,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+1,Hills,3,false,crop,"https://nhb.gov.in/statistics/Reports/Tomato%20for%20November,%202019.pdf"
+2,Kharif,10,false,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Kharif,11,false,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Kharif,12,false,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Late kharif,1,false,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Late kharif,2,false,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Late kharif,3,false,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Rabi,3,true,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Rabi,4,true,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+2,Rabi,5,true,crop,"https://nhb.gov.in/statistics/Reports/Onion%20for%20September,%202019.pdf"
+3,Rabi,12,true,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Rabi,1,true,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Rabi,2,true,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Rabi,3,true,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Kharif,9,false,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Kharif,10,false,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Kharif,11,false,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Kharif in hills,7,false,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Kharif in hills,8,false,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+3,Kharif in hills,9,false,crop,https://www.nhb.gov.in/statistics/Reports/PotatoDecember2018.pdf
+4,Kharif,10,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+4,Kharif,11,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+5,Rabi,3,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+5,Rabi,4,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+6,Kharif,12,true,unconfirmed,https://desagri.gov.in/wp-content/uploads/2021/04/Appendix2.pdf
+6,Kharif,1,true,unconfirmed,https://desagri.gov.in/wp-content/uploads/2021/04/Appendix2.pdf
+6,Kharif,2,true,unconfirmed,https://desagri.gov.in/wp-content/uploads/2021/04/Appendix2.pdf
+6,Kharif,3,true,unconfirmed,https://desagri.gov.in/wp-content/uploads/2021/04/Appendix2.pdf
+6,Kharif,4,true,unconfirmed,https://desagri.gov.in/wp-content/uploads/2021/04/Appendix2.pdf
+7,Kharif,10,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+7,Kharif,11,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+8,Kharif,10,true,unconfirmed,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+8,Kharif,11,true,unconfirmed,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+9,Rabi,3,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+9,Rabi,4,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+10,Rabi,3,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf
+10,Rabi,4,true,season,https://icar.org.in/sites/default/files/Circulars/India_BRICS_Agriculture_Report.pdf

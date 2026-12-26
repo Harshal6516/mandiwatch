@@ -111,3 +111,16 @@ def make_clean(make_con):
         return con
 
     return make
+
+
+@pytest.fixture
+def make_star(make_clean):
+    """The same database with the final tables built."""
+
+    def make(**rows):
+        con = make_clean(**rows)
+        load.run_sql(con, "25_day_check.sql")
+        load.run_sql(con, "30_star.sql")
+        return con
+
+    return make

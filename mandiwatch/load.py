@@ -5,13 +5,41 @@ later row can be traced back to its file.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 
 import duckdb
+import holidays
 
-from mandiwatch.config import SQL_DIR
+from mandiwatch.config import SQL_DIR, START_DATE
 from mandiwatch.mandi import PAGE_SIZE
 
+# Festivals with special food demand, as the holidays package names them, and our shorter names.
+FESTIVALS = {
+    "Pongal": "Pongal",
+    "Makar Sankranti": "Makar Sankranti",
+    "Maha Shivaratri": "Maha Shivaratri",
+    "Holi": "Holi",
+    "Ram Navami": "Ram Navami",
+    "Id-ul-Fitr": "Id-ul-Fitr",
+    "Id-ul-Zuha (Bakrid)": "Id-ul-Zuha",
+    "Raksha Bandhan": "Raksha Bandhan",
+    "Janmashtami (Vaishnava)": "Janmashtami",
+    "Onam": "Onam",
+    "Dussehra": "Dussehra",
+    "Diwali (Deepavali)": "Diwali",
+    "Christmas": "Christmas",
+}
+SEEDS = [
+    "commodity",
+    "state",
+    "wfp_state",
+    "wfp_city_fix",
+    "gov_state",
+    "city_district",
+    "city_mandi",
+    "harvest_month",
+]
 MAX_JSON_BYTES = 128 * 1024 * 1024
 STATE_RECORD = """STRUCT(date VARCHAR, state_name VARCHAR, state_code VARCHAR, commodity VARCHAR,
     price VARCHAR)[]"""
@@ -73,11 +101,29 @@ def load_raw(con: duckdb.DuckDBPyConnection, raw_dir: Path, seeds_dir: Path) -> 
         """,
         [city_files],
     )
-    for name in ("commodity", "state", "wfp_state", "wfp_city_fix", "gov_state"):
+    for name in SEEDS:
         con.execute(
             f"CREATE OR REPLACE TABLE seed_{name} AS SELECT * FROM read_csv(?, header = true)",
             [str(seeds_dir / f"{name}.csv")],
         )
+    con.execute("CREATE OR REPLACE TABLE seed_festival (date DATE, year INTEGER, festival VARCHAR)")
+    con.executemany(
+        "INSERT INTO seed_festival VALUES (?, ?, ?)",
+        [(day, day.year, name) for day, name in festivals(START_DATE.year, date.today().year)],
+    )
+
+
+def festivals(first_year: int, last_year: int) -> list[tuple[date, str]]:
+    """The dates of each festival in FESTIVALS. Two can fall on one day."""
+    calendar = holidays.India(
+        years=range(first_year, last_year + 1), categories=holidays.India.supported_categories
+    )
+    return sorted(
+        (day, FESTIVALS[name])
+        for day in calendar
+        for name in calendar.get_list(day)
+        if name in FESTIVALS
+    )
 
 
 def _files(raw_dir: Path) -> tuple[list[str], list[str], list[str]]:

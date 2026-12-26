@@ -87,6 +87,22 @@ Attribution.
 - Zones and "National Average" are listed as if they were cities.
 - Read it with the quote character set to `"`. DuckDB guesses wrongly.
 
+## Harvest months and festivals, checked 26 Dec 2026
+
+`seeds/harvest_month.csv` gives each month's source page and a `basis`:
+
+- **crop** (tomato, onion, potato): printed for that crop in National Horticulture Board reports
+  from 2018 and 2019. The Board splits tomato by region, and between them they harvest in every
+  month except October and November, so tomato has no main harvest here.
+- **season** (rice, wheat, moong, masoor, gram): ICAR's harvest months for the season the crop
+  grows in, not for the crop itself. Summer moong is left out because no harvest month is given.
+- **unconfirmed** (tur, urad): tur's months come from a search summary of the Directorate of
+  Economics and Statistics' Appendix II, whose site has an expired certificate, so the page was
+  not read. ICAR lists kharif "pulses (tur/moong)" without naming urad. Check both before relying
+  on them.
+
+Festival dates come from the Python `holidays` package. 13 festivals are kept.
+
 ## Backups, not downloaded or tested
 
 - Kaggle `khandelwalmanas/daily-commodity-prices-india`: a copy of the data.gov.in data above.
