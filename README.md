@@ -92,6 +92,8 @@ The rules that matter most:
 
 The data itself is not in this repository.
 
+The code is under the [MIT licence](LICENSE). The data keeps the licences above.
+
 ## Tests
 
 `uv run pytest` runs every test without the network.
