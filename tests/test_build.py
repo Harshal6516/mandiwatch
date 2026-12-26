@@ -1,3 +1,4 @@
+import json
 from datetime import date, timedelta
 
 import duckdb
@@ -24,7 +25,7 @@ def count_tables(db_path):
 
 
 def test_build_twice_gives_same_counts(tmp_path):
-    write_raw(tmp_path / "raw", **rows())
+    write_raw(tmp_path / "raw", full=True, **rows())
     db_path = tmp_path / "test.duckdb"
     build.build(tmp_path / "raw", db_path)
     first = count_tables(db_path)
@@ -37,10 +38,54 @@ def test_build_twice_gives_same_counts(tmp_path):
 def test_failed_check_keeps_old_database(tmp_path):
     db_path = tmp_path / "test.duckdb"
     db_path.write_bytes(b"old database")
-    write_raw(tmp_path / "raw", **rows(kaggle=[]))
+    write_raw(tmp_path / "raw", full=True, **rows(kaggle=[]))
     with pytest.raises(ValueError, match="empty_tables: 1"):
         build.build(tmp_path / "raw", db_path)
     assert db_path.read_bytes() == b"old database"
+
+
+def forget(raw_dir, path):
+    """Take one file out of the manifest, as if its download never finished."""
+    manifest = raw_dir / "manifest.jsonl"
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    kept = [line for line in lines if json.loads(line)["path"] != path]
+    assert len(kept) == len(lines) - 1
+    manifest.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("path", "message"),
+    [
+        ("kaggle/2020.parquet", "kaggle.*2020"),
+        ("idp/wholesale_7_0.json", "idp.*wholesale_7"),
+        ("wfp/food_prices_ind.csv", "wfp"),
+    ],
+)
+def test_unfinished_download_is_refused(tmp_path, path, message):
+    write_raw(tmp_path / "raw", full=True, **rows())
+    forget(tmp_path / "raw", path)
+    with pytest.raises(FileNotFoundError, match=message):
+        build.build(tmp_path / "raw", tmp_path / "test.duckdb")
+    assert not (tmp_path / "test.duckdb").exists()
+
+
+def test_missing_later_page_is_refused(tmp_path):
+    write_raw(tmp_path / "raw", full=True, **rows())
+    page = tmp_path / "raw" / "idp" / "retail_2_0.json"
+    answer = json.loads(page.read_text(encoding="utf-8"))
+    answer["result"]["total"] = 32_001
+    page.write_text(json.dumps(answer), encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="retail_2: 1 of 32001 rows"):
+        build.build(tmp_path / "raw", tmp_path / "test.duckdb")
+
+
+def test_cut_off_manifest_line_does_not_stop_the_build(tmp_path):
+    write_raw(tmp_path / "raw", full=True, **rows())
+    manifest = tmp_path / "raw" / "manifest.jsonl"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text('{"source": "wfp", "pa\n' + text, encoding="utf-8")
+    build.build(tmp_path / "raw", tmp_path / "test.duckdb")
+    assert count_tables(tmp_path / "test.duckdb")["fct_mandi_price_daily"] == 1
 
 
 def test_good_data_passes_every_check(make_star):
@@ -85,6 +130,11 @@ def test_report_counts_kept_and_rejected(make_star):
     text = report.stage1(con)
     assert "| retail | 1 | 1 | 2015-02-01 | 2015-02-01 | 1 states |" in text
     assert "| retail | missing_price | 1 | 50.00% |" in text
+
+
+def test_report_counts_kaggle_rows_outside_the_scope(make_star):
+    con = make_star(**rows(kaggle=[kaggle_row("2015-02-01"), kaggle_row("2015-02-01", market="X")]))
+    assert "| Kaggle: other mandis and commodities | 2 | 1 | 1 |" in report.stage1(con)
 
 
 def test_report_compares_kaggle_with_our_download(make_star):

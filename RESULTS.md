@@ -34,6 +34,7 @@ Produced by `uv run python -m mandiwatch.build`.
 | Rows | Loaded | Used | Left out |
 | --- | --- | --- | --- |
 | City file: other items, wholesale prices, or before 2015 | 216,151 | 77,827 | 138,324 |
+| Kaggle: other mandis and commodities | 48,229,507 | 1,421,462 | 46,808,045 |
 | Mandi, own download: before 2015, or a day Kaggle already has | 2,358,397 | 81,509 | 2,276,888 |
 
 ### Quality checks
@@ -51,7 +52,7 @@ Produced by `uv run python -m mandiwatch.build`.
 
 ### Gaps
 
-A gap is 5 or more missing days in a row for one commodity in one place, or any missing month for cities. Missing days stay missing.
+A gap is 5 or more missing days in a row for one commodity in one place, or any missing month for cities. Missing days stay missing. A series that stops early has no gap at its end, because no later price closes it.
 
 | Source | Gaps | Series with a gap or more | Median length | Longest |
 | --- | --- | --- | --- | --- |
@@ -100,6 +101,7 @@ The median markup over all states and days that have both prices. A suspect day 
 | --- | --- |
 | Mandi days built from more than one variety or grade | 113,311 |
 | All mandi days | 1,360,949 |
+| Mandi series that stop before September 2025, out of 564 | 95 |
 | Kept daily prices over 10 times, or under a tenth of, the median of the 7 kept before | 22 |
 
 ### Kaggle copy against our own mandi download
@@ -124,7 +126,7 @@ Different rows only, for the same mandis and commodities. Our download lost rows
 
 ### What the rejected rows showed
 
-I read a sample of rejected rows for each reason (`rejected_rows` joined to the staging tables).
+These notes describe the build of 26 Dec 2026. I read a sample of rejected rows for each reason (`rejected_rows` joined to the staging tables).
 
 - **City, 2.68% rejected.** All 2,087 rows are for five zones and the national average, which the
   file lists as if they were cities. No real city lost a row.
@@ -138,5 +140,5 @@ I read a sample of rejected rows for each reason (`rejected_rows` joined to the 
   in Kalyan when nearby days were 26. Some are good prices that follow a run of mistakes, such as
   tomato at 35 in Patti.
 - **22 kept prices still jump over 10 times.** 8 are tomato in Patti, where unit mistakes last for
-  days: 200 kept Patti prices are under half a rupee per kg. The rule accepts a new level once it
+  months: 200 kept Patti prices are under half a rupee per kg. The rule accepts a new level once it
   lasts, so it cannot tell these from a real change.

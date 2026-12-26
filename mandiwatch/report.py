@@ -109,6 +109,10 @@ def stage1(con: duckdb.DuckDBPyConnection) -> str:
                     (SELECT count(*) FROM raw_city_price) AS loaded,
                     (SELECT count(*) FROM stg_city_price) AS used
                 UNION ALL
+                SELECT 'Kaggle: other mandis and commodities',
+                    (SELECT rows FROM raw_kaggle_size),
+                    (SELECT count(*) FROM raw_mandi_price WHERE origin = 'kaggle')
+                UNION ALL
                 SELECT 'Mandi, own download: before 2015, or a day Kaggle already has',
                     (SELECT count(*) FROM raw_mandi_price WHERE origin = 'govdata'),
                     (SELECT count(*) FROM stg_mandi_price JOIN raw_mandi_price USING (raw_id)
@@ -120,7 +124,8 @@ def stage1(con: duckdb.DuckDBPyConnection) -> str:
         passed,
         "### Gaps",
         f"A gap is {GAP_DAYS} or more missing days in a row for one commodity in one place, or any"
-        " missing month for cities. Missing days stay missing.",
+        " missing month for cities. Missing days stay missing. A series that stops early has no gap"
+        " at its end, because no later price closes it.",
         table(
             "Source | Gaps | Series with a gap or more | Median length | Longest",
             f"""
@@ -196,6 +201,13 @@ def stage1(con: duckdb.DuckDBPyConnection) -> str:
             FROM fct_mandi_price_daily WHERE rows_used > 1
             UNION ALL
             SELECT 'All mandi days', count(*) FROM fct_mandi_price_daily
+            UNION ALL
+            SELECT 'Mandi series that stop before September 2025, out of '
+                || (SELECT count(*) FROM seed_mandi), count(*)
+            FROM (
+                SELECT max(date_key) AS last FROM fct_mandi_price_daily
+                GROUP BY commodity_key, market_key
+            ) WHERE last < DATE '2025-09-01'
             UNION ALL
             -- Allowed, because a price can move to a new level and stay there.
             SELECT 'Kept daily prices over 10 times, or under a tenth of, the median of the 7'

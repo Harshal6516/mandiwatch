@@ -20,6 +20,20 @@ USER_AGENT = "mandiwatch-data-download"
 MAX_ATTEMPTS = 5
 
 
+def read_manifest(raw_dir: Path) -> dict[str, dict]:
+    """The latest entry for each downloaded file. A line cut off mid-write is skipped."""
+    entries = {}
+    path = raw_dir / "manifest.jsonl"
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            entries[entry["path"]] = entry
+    return entries
+
+
 class Fetcher:
     def __init__(
         self,
@@ -35,7 +49,7 @@ class Fetcher:
         self.last_headers = httpx.Headers()
         self._last_request = float("-inf")
         self._manifest_path = raw_dir / "manifest.jsonl"
-        self._manifest = self._read_manifest()
+        self._manifest = read_manifest(raw_dir)
 
     def get_json(
         self,
@@ -164,14 +178,3 @@ class Fetcher:
         with self._manifest_path.open("a", encoding="utf-8", newline="\n") as manifest:
             manifest.write(("\n" if broken else "") + json.dumps(entry) + "\n")
         self._manifest[path] = entry
-
-    def _read_manifest(self) -> dict[str, dict]:
-        entries = {}
-        if self._manifest_path.exists():
-            for line in self._manifest_path.read_text(encoding="utf-8").splitlines():
-                try:
-                    entry = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                entries[entry["path"]] = entry
-        return entries

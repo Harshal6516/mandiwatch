@@ -4,8 +4,9 @@ import json
 import duckdb
 import pytest
 
+from mandiwatch import kaggle as kaggle_source
 from mandiwatch import load
-from mandiwatch.config import SEEDS_DIR
+from mandiwatch.config import SEEDS_DIR, read_commodities
 
 CITY_COLUMNS = (
     "date,admin1,admin2,market,market_id,latitude,longitude,category,commodity,"
@@ -61,8 +62,13 @@ def city_row(date="2015-02-15", price="40", **changes):
     } | changes
 
 
-def write_raw(raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=(), kaggle=()):
-    """Write raw files and a manifest shaped like the real downloads."""
+def write_raw(
+    raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=(), kaggle=(), full=False
+):
+    """Write raw files and a manifest shaped like the real downloads.
+
+    With `full`, the files a finished download would have are all there, though most are empty.
+    """
     entries = []
 
     def save(source, name, text, params=None):
@@ -79,6 +85,10 @@ def write_raw(raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=(), k
     for kind, records in (("retail", retail), ("wholesale", wholesale)):
         answer = {"success": True, "result": {"records": list(records), "total": len(records)}}
         save("idp", f"{kind}_2_0.json", json.dumps(answer))
+        empty = json.dumps({"success": True, "result": {"records": [], "total": 0}})
+        for commodity in read_commodities() if full else ():
+            if commodity["commodity_key"] != 2:
+                save("idp", f"{kind}_{commodity['commodity_key']}_0.json", empty)
     save_page("page_a.json", mandi, {"filters[Market]": "Azadpur"})
     # All-India samples used to choose markets; loading them would repeat rows.
     save_page("page_b.json", samples, {"filters[Arrival_Date]": "15/02/2015"})
@@ -93,9 +103,11 @@ def write_raw(raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=(), k
     )
     for row in kaggle:
         con.execute(f"INSERT INTO prices VALUES ({', '.join('?' * 10)})", list(row.values()))
-    con.execute(f"COPY prices TO '{(raw_dir / 'kaggle' / '2015.parquet').as_posix()}'")
+    for year in kaggle_source.YEARS if full else [2015]:
+        con.execute(f"COPY prices TO '{(raw_dir / 'kaggle' / f'{year}.parquet').as_posix()}'")
+        con.execute("DELETE FROM prices")
+        entries.append({"source": "kaggle", "path": f"kaggle/{year}.parquet", "params": None})
     con.close()
-    entries.append({"source": "kaggle", "path": "kaggle/2015.parquet", "params": None})
     (raw_dir / "wfp").mkdir(parents=True, exist_ok=True)
     with (raw_dir / "wfp" / "food_prices_ind.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, CITY_COLUMNS, restval="", lineterminator="\n")

@@ -19,6 +19,7 @@ SQL_FILES = ["10_staging.sql", "20_clean.sql", "25_day_check.sql", "30_star.sql"
 
 def build(raw_dir: Path, db_path: Path) -> None:
     """Build the database at `db_path`, or raise and leave the old one as it was."""
+    load.check_downloads(raw_dir)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = db_path.with_name(db_path.name + ".tmp")
     temporary.unlink(missing_ok=True)

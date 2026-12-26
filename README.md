@@ -11,7 +11,7 @@ urad, masoor and gram from 2015.
 | Mandi | 274 mandis, daily | Jan 2015 to Dec 2026 | 1,497,885 |
 | Wholesale | 34 states, daily | Jan 2015 to Aug 2024 | 899,235 |
 | Shop | 34 states, daily | Jan 2015 to Nov 2023 | 849,141 |
-| Shop | 163 cities, monthly | Jan 2015 to Jul 2023 | 75,740 |
+| Shop | 163 cities, monthly (55 have 80 or more months) | Jan 2015 to Jul 2023 | 75,740 |
 
 [RESULTS.md](RESULTS.md) has every measured number: rows rejected and why, gaps and checks.
 [DATA_SOURCES.md](DATA_SOURCES.md) explains where the data comes from and its problems.
@@ -29,10 +29,13 @@ uv run python -m mandiwatch.build
 ```
 
 The last command takes about a minute. It builds a new `data/mandiwatch.duckdb`, checks it, and
-only then replaces the old one. It also updates `RESULTS.md`.
+only then replaces the old one. If a download is unfinished, it stops and says what is missing.
+It also updates the measured part of `RESULTS.md`. The notes below that part describe the original
+build.
 
 Built this way, mandi prices end on 20 April 2026. The numbers above also include a fill from
-data.gov.in for later days, made with `mandiwatch.mandi` and a free API key. It is optional.
+data.gov.in for later days. It is optional: put a free API key in `.env` (see `.env.example`), then
+run `uv run python -m mandiwatch.mandi`, and the same again with `--cities`.
 
 ## How it works
 
@@ -70,12 +73,13 @@ The rules that matter most:
   off it.
 - **Whole pulses are not dal.** Mandis sell whole tur, moong, urad, masoor and gram, but shops sell
   split dal, so only `mandi_like_for_like` commodities should be compared from mandi to shop.
-- **A city is matched to its own mandi, or else to the most regular one in its district.** There are
-  no arrival volumes in the source, so "main mandi" means the one that reports most often.
+- **Only 42 of the 163 cities have a matched mandi:** their own, or else the most regular one in
+  their district. There are no arrival volumes in the source, so "main mandi" means the one that reports most often.
 - **Wholesale prices are missing for the whole country from 27 March to 6 August 2023,** which
   includes the July 2023 tomato price spike.
 - **Some wrong units remain.** The jump check compares a price with the 7 before it, so a mistake
-  that lasts for days can pass.
+  that lasts can pass. The worst case is tomato in Patti, Punjab: 200 of its 293 prices from
+  December 2025 on are under half a rupee per kg. Leave it out from then on.
 - **Harvest months for tur and urad are not confirmed.** See the `basis` column.
 
 ## Data credits

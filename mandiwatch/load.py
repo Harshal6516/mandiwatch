@@ -8,13 +8,17 @@ later row can be traced back to its file.
 """
 
 import json
+from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
 import duckdb
 import holidays
 
-from mandiwatch.config import SQL_DIR, START_DATE
+from mandiwatch.config import SQL_DIR, START_DATE, read_commodities
+from mandiwatch.fetch import read_manifest
+from mandiwatch.idp import RESOURCES
+from mandiwatch.kaggle import YEARS
 from mandiwatch.mandi import PAGE_SIZE
 
 # Festivals with special food demand, as the holidays package names them, and our shorter names.
@@ -99,6 +103,10 @@ def load_raw(con: duckdb.DuckDBPyConnection, raw_dir: Path, seeds_dir: Path) -> 
         """,
         [files["kaggle"]],
     )
+    con.execute(
+        "CREATE OR REPLACE TABLE raw_kaggle_size AS SELECT count(*) AS rows FROM read_parquet(?)",
+        [files["kaggle"]],
+    )
     if files["govdata"]:
         _add_own_mandi_download(con, files["govdata"])
     # DuckDB guesses this file's quoting wrongly, so it is given here.
@@ -156,13 +164,8 @@ def festivals(first_year: int, last_year: int) -> list[tuple[date, str]]:
 
 def _files(raw_dir: Path) -> dict[str, list[str]]:
     """The files to load for each source in the manifest."""
-    latest = {}
-    with (raw_dir / "manifest.jsonl").open(encoding="utf-8") as manifest:
-        for line in manifest:
-            entry = json.loads(line)
-            latest[entry["path"]] = entry
     files: dict[str, list[str]] = {"idp": [], "kaggle": [], "wfp": [], "govdata": []}
-    for path, entry in sorted(latest.items()):
+    for path, entry in sorted(read_manifest(raw_dir).items()):
         if entry["source"] not in files:
             continue
         if entry["source"] == "govdata" and not _is_market_page(entry["params"]):
@@ -175,6 +178,31 @@ def _files(raw_dir: Path) -> dict[str, list[str]]:
         if not paths and source != "govdata":
             raise FileNotFoundError(f"No {source} files in {raw_dir}. Run its download first.")
     return files
+
+
+def check_downloads(raw_dir: Path) -> None:
+    """Refuse to go on if a download stopped before its last file."""
+    files = {source: [Path(path) for path in paths] for source, paths in _files(raw_dir).items()}
+    years = {path.stem for path in files["kaggle"]}
+    problems = [f"kaggle: no file for {year}" for year in YEARS if str(year) not in years]
+    rows: dict[str, int] = defaultdict(int)
+    totals: dict[str, int] = {}
+    for path in files["idp"]:
+        series = path.stem.rsplit("_", 1)[0]  # the last part is the page's first row
+        result = json.loads(path.read_bytes())["result"]
+        rows[series] += len(result["records"])
+        totals[series] = result["total"]
+    for kind in RESOURCES:
+        for commodity in read_commodities():
+            series = f"{kind}_{commodity['commodity_key']}"
+            if series not in totals:
+                problems.append(f"idp: no file for {series}")
+            elif rows[series] != totals[series]:
+                problems.append(f"idp: {series}: {rows[series]} of {totals[series]} rows")
+    if problems:
+        raise FileNotFoundError(
+            f"Unfinished downloads. Run them again; saved files are kept. {'; '.join(problems)}"
+        )
 
 
 def _is_market_page(params: dict) -> bool:

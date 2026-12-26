@@ -1,6 +1,6 @@
 # Data sources
 
-## data.gov.in, "Variety-wise Daily Market Prices": the mandi source, checked 25 Dec 2026
+## data.gov.in, "Variety-wise Daily Market Prices": fills gaps in mandi prices, checked 25 Dec 2026
 
 Resource `35985678-0d79-46b4-9ed6-6f13308a1d24`, daily prices by market, variety and grade.
 Checked with `uv run python -m mandiwatch.probe_govdata` and a few extra timed requests.
@@ -20,7 +20,9 @@ Checked with `uv run python -m mandiwatch.probe_govdata` and a few extra timed r
 "APMC Lasalgaon " by 15 Oct 2026. On 3 Nov 2025 both the old and the new name are listed.
 Districts and states change too, such as "Ahilyanagar" and "Keralam". Delhi is "NCT of Delhi".
 
-### Mandi download, 26 Dec 2026: complete except for the paging fault below
+This was the main mandi source until 26 Dec 2026, when the Kaggle copy below replaced it.
+
+### Mandi download, 26 Dec 2026: rows lost to the paging fault below
 
 `uv run python -m mandiwatch.mandi`, then the same with `--cities`. 2,358,397 rows as downloaded.
 The state run alone reported 1,761,275 rows from 441 mandi and commodity pairs.
@@ -32,14 +34,14 @@ The state run alone reported 1,761,275 rows from 441 mandi and commodity pairs.
   of those dates, otherwise the most regular one in its district, otherwise none. Of 47 cities,
   37 match for tomato, 38 onion, 40 potato, 12 rice and 16 wheat. Bhagalpur, Patna, Raipur,
   Sambalpur and Shillong match for none. Mumbai has no tomato match.
-- **PAGING FAULT, NOT FIXED YET.** Answers of more than 5,000 rows take several pages, and the
+- **Paging fault, not fixed.** Answers of more than 5,000 rows take several pages, and the
   server does not keep the same order between them. 73,053 rows arrived twice, always on
   different pages, so about as many are missing. The row totals still matched, which hid it.
   712 single-page downloads have no repeated row; the 162 longer ones hold 1,103,669 rows.
 - **Outage.** From about 12:13 IST the service answered "ok, 0 rows" to everything, then 502.
   Those files were replaced, and an empty answer now has to pass a check with a known query.
 - **Tur, moong, urad and masoor have no rows** on the sample dates from 15 Nov 2025. Gram does.
-  A new commodity name is likely but not confirmed.
+  The Kaggle copy has them under the same names up to April 2026, so the reason is not known.
 - **Thin data:** milled rice in Punjab, Tamil Nadu, Delhi and Telangana (none in Madhya Pradesh),
   and wheat in Punjab and Telangana. Tamil Nadu has no sampled tomato, onion or potato rows
   before 2024. The chosen Madhya Pradesh mandis have no onion prices in 2024.
@@ -48,7 +50,7 @@ The state run alone reported 1,761,275 rows from 441 mandi and commodity pairs.
 ## CEDA Agmarknet API: checked 25 Dec 2026, not usable as the main source
 
 `https://api.ceda.ashoka.edu.in/v1/agmarknet`, free for non-commercial use with credit.
-First run with `uv run python -m mandiwatch.probe`, then with single timed requests.
+Tested with a short script, since removed, and single timed requests.
 
 | Question | Finding |
 |---|---|
@@ -109,20 +111,15 @@ Festival dates come from the Python `holidays` package. 13 festivals are kept.
 files last changed 23 Apr 2026. Government Open Data License - India. 12 yearly Parquet files for
 2015 to 2026, about 439 MB, no sign-in. They cover every mandi in India; only the 564 mandi and
 commodity pairs in `seeds/mandi.csv` are loaded. Those were chosen from our own download by the
-rules in `mandiwatch/mandi.py`.
+rules in `mandiwatch/mandi.py`. No command rewrites that list, so choosing mandis again means
+making a new one.
 
-Compared with our own download for our 10 commodities, 2015 to 2023 together:
+**Tested against our own download.** For the mandis and commodities in both, 2015 to 2023, every
+one of our 1,165,078 different rows is there, and it has 32,050 more that the paging fault made us
+miss. `RESULTS.md` has the numbers for each year, made by `uv run python -m mandiwatch.build`.
 
-| Compared with | Our rows | Kaggle rows | Ours missing there | Extra there |
-|---|---|---|---|---|
-| Mandis whose download fitted on one page | 700,819 | 700,819 | 0 | 0 |
-| Every mandi in India on the sample dates | 86,646 | 86,646 | 0 | 0 |
-| Mandis hit by the paging fault | 464,259 | 496,309 | 0 | 32,050 |
-
-Each year on its own also has 0 missing. From 2024:
-
-- **January 2024 to August 2025:** no mandi-day we have is absent there. Some rows, 825 of them
-  in 2024, carry a different price for the same day, mandi, variety and grade. Kaggle's is used.
+- **January 2024 to August 2025:** some rows carry a different price for the same day, mandi,
+  variety and grade. Nothing shows which is right. Kaggle's is used.
 - **From September 2025 it has gaps.** November 2025 has only 8 days. It ends on 20 April 2026
   for our commodities.
 

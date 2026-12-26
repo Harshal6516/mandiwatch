@@ -20,7 +20,7 @@ URL = (
     "daily-commodity-prices-india/parquet%2F{year}.parquet"
 )
 VERSION = 134
-LAST_YEAR = 2026
+YEARS = range(START_DATE.year, 2027)
 
 
 def download(fetcher: Fetcher, years: Iterable[int]) -> list[Path]:
@@ -35,7 +35,7 @@ def download(fetcher: Fetcher, years: Iterable[int]) -> list[Path]:
 def main() -> None:
     with httpx.Client(timeout=300) as client:
         fetcher = Fetcher(client, RAW_DIR)
-        for year in range(START_DATE.year, LAST_YEAR + 1):
+        for year in YEARS:
             print(*download(fetcher, [year]), flush=True)
 
 
