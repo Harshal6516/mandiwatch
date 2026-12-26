@@ -32,6 +32,16 @@ SELECT
         WHEN source = 'mandi' AND price < 0.5 THEN 'price_too_low'
         WHEN COALESCE(low > price, false) OR COALESCE(price > high, false)
             THEN 'min_modal_max_order'
+        -- A few mandis list two products under one name. seeds/other_product.csv says which one is
+        -- not the food the shops sell.
+        WHEN source = 'mandi' AND EXISTS (
+            SELECT 1
+            FROM seed_other_product AS o
+            JOIN seed_commodity AS c USING (commodity)
+            JOIN stg_market AS m ON m.state_key = o.state_key AND m.market = o.mandi
+            WHERE c.commodity_key = every_row.commodity_key AND m.market_key = every_row.place_key
+                AND o.variety = every_row.variety
+        ) THEN 'other_product'
     END AS reason
 FROM every_row;
 

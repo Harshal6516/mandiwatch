@@ -46,6 +46,7 @@ SEEDS = [
     "city_district",
     "city_mandi",
     "mandi",
+    "other_product",
     "harvest_month",
 ]
 MAX_JSON_BYTES = 128 * 1024 * 1024

@@ -9,7 +9,7 @@ forecast come next.
 
 | Prices | Level of detail | Dates | Rows kept |
 |---|---|---|---|
-| Mandi | 274 mandis, daily | Jan 2015 to Dec 2026 | 1,497,694 |
+| Mandi | 274 mandis, daily | Jan 2015 to Dec 2026 | 1,495,365 |
 | Wholesale | 34 states, daily | Jan 2015 to Aug 2024 | 899,235 |
 | Shop | 34 states, daily | Jan 2015 to Nov 2023 | 849,141 |
 | Shop | 163 cities, monthly (55 have 80 or more months) | Jan 2015 to Jul 2023 | 75,740 |

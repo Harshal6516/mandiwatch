@@ -12,7 +12,7 @@ Produced by `uv run python -m mandiwatch.build`.
 | Source | Rows kept | Rows rejected | From | To | Places |
 | --- | --- | --- | --- | --- | --- |
 | city | 75,740 | 2,087 | 2015-01-01 | 2023-07-01 | 163 cities |
-| mandi | 1,497,694 | 5,277 | 2015-01-01 | 2026-12-25 | 274 mandis |
+| mandi | 1,495,365 | 7,606 | 2015-01-01 | 2026-12-25 | 274 mandis |
 | retail | 849,141 | 15,139 | 2015-01-01 | 2023-11-03 | 34 states |
 | wholesale | 899,235 | 17,065 | 2015-01-01 | 2024-08-28 | 34 states |
 
@@ -22,7 +22,8 @@ Produced by `uv run python -m mandiwatch.build`.
 | --- | --- | --- | --- |
 | city | not_a_city | 2,087 | 2.68% |
 | mandi | conflicting_duplicate | 2,376 | 0.16% |
-| mandi | duplicate | 2,116 | 0.14% |
+| mandi | other_product | 2,330 | 0.16% |
+| mandi | duplicate | 2,115 | 0.14% |
 | mandi | min_modal_max_order | 445 | 0.03% |
 | mandi | price_too_low | 294 | 0.02% |
 | mandi | jump_over_10x | 46 | 0.00% |
@@ -58,7 +59,7 @@ A gap is 5 or more missing days in a row for one commodity in one place, or any 
 | Source | Gaps | Series with a gap or more | Median length | Longest |
 | --- | --- | --- | --- | --- |
 | city | 1,610 | 600 of 1463 | 1 | 94 |
-| mandi | 21,284 | 553 of 564 | 7 | 3,409 |
+| mandi | 21,288 | 553 of 564 | 7 | 3,409 |
 | retail | 5,494 | 339 of 339 | 7 | 1,046 |
 | wholesale | 5,352 | 339 of 339 | 7 | 2,756 |
 
@@ -100,8 +101,8 @@ The median markup over all states and days that have both prices. A suspect day 
 
 | What | Count |
 | --- | --- |
-| Mandi days built from more than one variety or grade | 113,309 |
-| All mandi days | 1,360,761 |
+| Mandi days built from more than one variety or grade | 111,032 |
+| All mandi days | 1,360,709 |
 | Mandi series that stop before September 2025, out of 564 | 95 |
 | Kept daily prices over 10 times, or under a tenth of, the median of the 7 kept before | 10 |
 
@@ -141,6 +142,10 @@ These notes describe the build of 26 Dec 2026. I read a sample of rejected rows 
   tomato in Patti, which fell to 0.0001 in late 2026 while other Punjab mandis were near 22. The
   jump rule had missed them because each day was close to the day before. Before this rule, 205 of
   the 294 were kept, and 9 good Patti prices of 15 to 36 were rejected as jumps.
+- **Mandi, other product.** 2,330 onion rows at Chala, the mandi matched to Thiruvananthapuram. It
+  lists "Big" onions near 24 rupees and a second kind near 48, dearer on 91% of the days with both,
+  every year. It is probably shallots; the source does not say. Mixing them put the mandi price at
+  122% of the city's shop price. The rule is a list, `seeds/other_product.csv`, with one entry.
 - **Mandi, jumps over 10 times.** 46 rows. Many are unit mistakes in the other direction, such as
   gram at 488 in Amarawati when nearby days were 48.
 - **10 kept prices still jump over 10 times.** 7 are in two Jodhpur markets in 2015 and 3 are
@@ -160,7 +165,7 @@ The median over city-months with at least 5 mandi days. An own mandi is in the c
 | Commodity | All matches | Own mandi only | Cities | Cities with own mandi | City-months | City-months with the mandi above the shop |
 | --- | --- | --- | --- | --- | --- | --- |
 | tomato | 55.7% | 50.8% | 37 | 25 | 3,173 | 6.6% |
-| onion | 59.9% | 56.9% | 38 | 28 | 3,195 | 5.5% |
+| onion | 59.9% | 56.9% | 38 | 28 | 3,194 | 3.8% |
 | potato | 58.0% | 55.0% | 40 | 27 | 3,613 | 4.0% |
 | rice | 89.2% | 88.8% | 12 | 7 | 961 | 26.6% |
 | wheat | 86.3% | 86.9% | 16 | 13 | 1,451 | 6.5% |
@@ -185,7 +190,7 @@ The median over city-months with at least 5 mandi days. An own mandi is in the c
 | Commodity | Mandi, share of shop | Wholesale, share of shop | States | State-months |
 | --- | --- | --- | --- | --- |
 | tomato | 54.6% | 75.9% | 18 | 1,700 |
-| onion | 60.0% | 77.4% | 18 | 1,716 |
+| onion | 60.0% | 77.4% | 18 | 1,715 |
 | potato | 57.5% | 73.9% | 19 | 1,810 |
 | rice | 91.0% | 88.9% | 14 | 801 |
 | wheat | 84.9% | 89.3% | 10 | 821 |
@@ -197,7 +202,7 @@ The delay at which 14-day price changes match the shop's best. The range covers 
 | Commodity | Compared with | Days | Range | Match score | Score on the same day |
 | --- | --- | --- | --- | --- | --- |
 | tomato | mandi | 11 | 9 to 12 | 0.63 | 0.40 |
-| onion | mandi | 10 | 9 to 11 | 0.51 | 0.35 |
+| onion | mandi | 10 | 8 to 11 | 0.51 | 0.35 |
 | potato | mandi | 12 | 9 to 13 | 0.35 | 0.26 |
 | tomato | wholesale | 0 | 0 to 0 | 0.68 | 0.68 |
 | onion | wholesale | 0 | 0 to 0 | 0.69 | 0.69 |
@@ -211,8 +216,8 @@ A big move is a mandi price 25% up, or 20% down, on 14 days earlier. Changes are
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | tomato | rise | +67% | +13% | 20% | 12% | 49% | 42% | 216 |
 | tomato | fall | -42% | -15% | 35% | 21% | 53% | 54% | 245 |
-| onion | rise | +44% | +18% | 41% | 35% | 74% | 70% | 174 |
-| onion | fall | -29% | -8% | 30% | 17% | 40% | 48% | 142 |
+| onion | rise | +44% | +18% | 42% | 35% | 76% | 71% | 173 |
+| onion | fall | -29% | -9% | 30% | 17% | 44% | 50% | 143 |
 | potato | rise | +38% | +10% | 27% | 22% | 30% | 61% | 121 |
 | potato | fall | -27% | -9% | 34% | 11% | 48% | 54% | 106 |
 
@@ -228,12 +233,12 @@ Shares passed on are in rupees.
 | moves of 15% | tomato | 11 | 9 to 12 | 0 | 33% | 11% | 220 | 234 |
 | moves of 35% | tomato | 11 | 9 to 12 | 0 | 70% | 62% | 195 | 224 |
 | without suspect days | tomato | 11 | 10 to 12 | 0 | 42% | 59% | 178 | 197 |
-| main | onion | 10 | 9 to 11 | 0 | 70% | 48% | 174 | 142 |
-| 2015 to 2018 | onion | 11 | 8 to 13 | 0 | 68% | 28% | 66 | 51 |
-| 2019 to 2023 | onion | 10 | 9 to 11 | 0 | 86% | 63% | 108 | 90 |
-| moves of 15% | onion | 10 | 9 to 11 | 0 | 40% | 30% | 209 | 205 |
-| moves of 35% | onion | 10 | 9 to 11 | 0 | 97% | 71% | 108 | 95 |
-| without suspect days | onion | 11 | 10 to 11 | 0 | 54% | 53% | 144 | 109 |
+| main | onion | 10 | 8 to 11 | 0 | 71% | 50% | 173 | 143 |
+| 2015 to 2018 | onion | 11 | 8 to 13 | 0 | 65% | 30% | 65 | 51 |
+| 2019 to 2023 | onion | 10 | 9 to 11 | 0 | 86% | 65% | 108 | 91 |
+| moves of 15% | onion | 10 | 8 to 11 | 0 | 38% | 29% | 211 | 206 |
+| moves of 35% | onion | 10 | 8 to 11 | 0 | 97% | 67% | 107 | 95 |
+| without suspect days | onion | 11 | 9 to 11 | 0 | 54% | 56% | 143 | 108 |
 | main | potato | 12 | 9 to 13 | 0 | 61% | 54% | 121 | 106 |
 | 2015 to 2018 | potato | 13 | 5 to 22 | 0 | 27% | 63% | 42 | 33 |
 | 2019 to 2023 | potato | 11 | 9 to 13 | 0 | 63% | 50% | 78 | 69 |
@@ -267,10 +272,10 @@ These notes describe the run of 26 Dec 2026.
   certain, with a weak match (0.35) and a wide range in 2015 to 2018.
 - **Steady: government wholesale and shop prices move on the same day.** The same department
   reports both, so this may say more about reporting than about trade.
-- **Not steady: how much is passed on.** In rupees it is 42% to 70% by day 42 with the main limits,
+- **Not steady: how much is passed on.** In rupees it is 42% to 71% by day 42 with the main limits,
   but 11% to 97% across all settings. It is not used as a headline.
-- **Not steady: "shops raise prices fast and cut them slowly".** For onion a rise is passed on more
-  than a fall in every setting, though by 1 point in one of them. Tomato and potato change sides.
+- **Not steady: "shops raise prices fast and cut them slowly".** All
+  three foods change sides between settings. For onion a rise is passed on more in five of the six.
 - **Rice is weak on page 1.** Its mandi price is above the shop price in 26.6% of city-months, so
   the varieties probably differ.
 - **None of this is what farmers receive.** A mandi price is what a buyer paid at the market.
