@@ -1,0 +1,48 @@
+table dim_harvest_month
+	lineageTag: 97654b49-58ac-54d5-8e69-9c1ed4511980
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: 3b02228d-1003-59eb-927f-c3ec86910bf7
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column season
+		dataType: string
+		lineageTag: 7b5959b5-7785-5016-96f6-5897b1c3d286
+		summarizeBy: none
+		sourceColumn: season
+
+	column month
+		dataType: int64
+		isHidden
+		lineageTag: 6d019997-8a9d-5e1a-9cc7-3d251561c0c1
+		summarizeBy: none
+		sourceColumn: month
+
+	column is_main
+		dataType: boolean
+		lineageTag: 49173bb1-2693-59c6-920b-fb35955e8a6e
+		summarizeBy: none
+		sourceColumn: is_main
+
+	column basis
+		dataType: string
+		lineageTag: 32a8622d-e6b6-561d-acaf-4cbb0c32308d
+		summarizeBy: none
+		sourceColumn: basis
+
+	column source_url
+		dataType: string
+		lineageTag: ed273029-bf43-568a-b0a6-de5f8bf27a3b
+		summarizeBy: none
+		sourceColumn: source_url
+
+	partition dim_harvest_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_harvest_month.parquet"))
+				in
+				    Source

@@ -1,0 +1,48 @@
+table mart_season_city
+	lineageTag: fb1843c4-034a-54ac-8090-6d57f5d7dda3
+
+	/// The season index of the chosen cities.
+	measure 'City season index' = MEDIAN(mart_season_city[season_index])
+		formatString: 0
+		lineageTag: 4a2a4a10-97e2-5b7d-aa8e-c56d3723690f
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: ccadeba7-24f4-5ea3-81b0-466b8bdddc02
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column city_key
+		dataType: int64
+		isHidden
+		lineageTag: 20263eba-c85f-5871-9ab1-679425625ce5
+		summarizeBy: none
+		sourceColumn: city_key
+
+	column month
+		dataType: int64
+		isHidden
+		lineageTag: 847c9cba-6f18-50d5-9b8a-5502a88ac476
+		summarizeBy: none
+		sourceColumn: month
+
+	column season_index
+		dataType: double
+		lineageTag: a6054a05-5dd6-54a3-8ec8-ac9e5fe8d448
+		summarizeBy: none
+		sourceColumn: season_index
+
+	column years
+		dataType: int64
+		lineageTag: 098f4c30-ee1e-5314-953f-3f3d43c7b5d2
+		summarizeBy: none
+		sourceColumn: years
+
+	partition mart_season_city = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_season_city.parquet"))
+				in
+				    Source

@@ -1,0 +1,55 @@
+table mart_best_lag
+	lineageTag: 0e8f5e31-4852-510f-9f35-0cbb1832d856
+
+	/// Days shops take to follow the mandi price. Choose one food.
+	measure 'Days to react' = IF(HASONEVALUE(dim_commodity[commodity]), CALCULATE(SELECTEDVALUE(mart_best_lag[best_lag_days]), mart_best_lag[source] = "mandi"))
+		formatString: 0
+		lineageTag: 4d3d0d74-fea4-55f1-ae56-c5c258604e53
+
+	/// The range that holds in 90% of 1,000 resamples.
+	measure 'Days to react, range' = IF(NOT ISBLANK([Days to react]), CALCULATE(SELECTEDVALUE(mart_best_lag[low]) & " to " & SELECTEDVALUE(mart_best_lag[high]) & " days", mart_best_lag[source] = "mandi"))
+		lineageTag: 29dc57eb-112c-5e1d-bebd-3f06d309695c
+
+	/// Days shops take to follow the wholesale price. Choose one food.
+	measure 'Days after wholesale' = IF(HASONEVALUE(dim_commodity[commodity]), CALCULATE(SELECTEDVALUE(mart_best_lag[best_lag_days]), mart_best_lag[source] = "wholesale"))
+		formatString: 0
+		lineageTag: 4b81795f-2156-51d5-a26c-aaa3916b7b46
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: a6a41675-22a5-502a-956c-aceab0d547c7
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column source
+		dataType: string
+		lineageTag: 201b27bb-98ef-50f9-8e23-0d0e0009860d
+		summarizeBy: none
+		sourceColumn: source
+
+	column best_lag_days
+		dataType: int64
+		lineageTag: 12006687-04ef-5140-ba64-d9adba645689
+		summarizeBy: none
+		sourceColumn: best_lag_days
+
+	column low
+		dataType: int64
+		lineageTag: d6e81ed3-1547-5848-96d6-2fb017ddf379
+		summarizeBy: none
+		sourceColumn: low
+
+	column high
+		dataType: int64
+		lineageTag: 64ea26d0-276d-5b2a-a140-c95f8edf0498
+		summarizeBy: none
+		sourceColumn: high
+
+	partition mart_best_lag = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_best_lag.parquet"))
+				in
+				    Source

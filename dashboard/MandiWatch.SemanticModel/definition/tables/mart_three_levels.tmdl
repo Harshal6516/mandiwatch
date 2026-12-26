@@ -1,0 +1,71 @@
+table mart_three_levels
+	lineageTag: 6ffffce0-03e2-5029-ab9d-fbeb2fd70e2a
+
+	/// Median mandi price per kg, on days that have all three prices. Choose one food.
+	measure 'Mandi price' = IF(HASONEVALUE(dim_commodity[commodity]) && COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[mandi_per_kg]))
+		formatString: "₹"#,0.0
+		lineageTag: 7a2c7052-5c4e-5ece-aa57-a300f5c1cc3a
+
+	/// Median wholesale price per kg, on days that have all three prices. Choose one food.
+	measure 'Wholesale price' = IF(HASONEVALUE(dim_commodity[commodity]) && COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[wholesale_per_kg]))
+		formatString: "₹"#,0.0
+		lineageTag: 2799c9fc-9d59-517b-9c4d-bd7254bf88d8
+
+	/// Median shop price per kg, on days that have all three prices. Choose one food.
+	measure 'Shop price' = IF(HASONEVALUE(dim_commodity[commodity]) && COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[shop_per_kg]))
+		formatString: "₹"#,0.0
+		lineageTag: 7b0de6fd-d9bf-5c87-8664-a526c22bd69e
+
+	column month_key
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		lineageTag: 30d9c0a9-b2fc-511b-9e77-f1f27e4ee2e8
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column state_key
+		dataType: int64
+		isHidden
+		lineageTag: b17de958-e5bf-5400-be67-05daad8dd19c
+		summarizeBy: none
+		sourceColumn: state_key
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: dd457be2-c3b1-5eba-b47d-e28b168d253a
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column mandi_per_kg
+		dataType: double
+		lineageTag: 67d205fe-e720-5d21-a360-7d2a4d62d84e
+		summarizeBy: none
+		sourceColumn: mandi_per_kg
+
+	column wholesale_per_kg
+		dataType: double
+		lineageTag: 1df7b03a-f1fc-5662-a880-2b48e1d5fe27
+		summarizeBy: none
+		sourceColumn: wholesale_per_kg
+
+	column shop_per_kg
+		dataType: double
+		lineageTag: a7dc7095-a876-5bf5-95c3-873c56253ccb
+		summarizeBy: none
+		sourceColumn: shop_per_kg
+
+	column days
+		dataType: int64
+		lineageTag: 9238f9e3-8dd7-5123-b75c-8e05bc3455d9
+		summarizeBy: none
+		sourceColumn: days
+
+	partition mart_three_levels = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_three_levels.parquet"))
+				in
+				    Source

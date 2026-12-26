@@ -57,6 +57,7 @@ def test_export_writes_every_table_and_no_raw_rows(con, tmp_path):
         "dim_commodity",
         "dim_date",
         "dim_harvest_month",
+        "dim_month",
         "dim_state",
     }
     for name in names:

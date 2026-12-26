@@ -15,7 +15,14 @@ from mandiwatch import load, report
 from mandiwatch.config import DB_PATH, ROOT, START_DATE
 
 EXPORT_DIR = ROOT / "dashboard" / "data"
-DIMENSIONS = ["dim_city", "dim_commodity", "dim_date", "dim_harvest_month", "dim_state"]
+DIMENSIONS = [
+    "dim_city",
+    "dim_commodity",
+    "dim_date",
+    "dim_harvest_month",
+    "dim_month",
+    "dim_state",
+]
 
 # Other reasonable limits for page 2. A finding that changes between them is not a headline.
 SETTINGS = {

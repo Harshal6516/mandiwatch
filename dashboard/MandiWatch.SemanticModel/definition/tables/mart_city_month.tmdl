@@ -1,0 +1,97 @@
+table mart_city_month
+	lineageTag: 218a0b3d-b783-5df3-b098-13cf66508833
+
+	/// Mandi price as a share of the shop price. Empty under 12 city-months. Not what farmers receive.
+	measure 'Mandi share' = IF(COUNTROWS(mart_city_month) >= 12, MEDIAN(mart_city_month[mandi_share]))
+		formatString: 0.0%
+		lineageTag: 519ffec7-ed85-5b2d-8d0b-3cf1e6286f08
+
+	/// The same without the 12 city-month limit, only for lines over time.
+	measure 'Mandi share by month' = MEDIAN(mart_city_month[mandi_share])
+		formatString: 0.0%
+		lineageTag: eb23dcdf-e4b5-50c0-9f11-455696d91f29
+
+	/// Cities behind the mandi share.
+	measure 'Cities shown' = DISTINCTCOUNT(mart_city_month[city_key])
+		formatString: 0
+		lineageTag: 1a504763-60b5-5014-af19-7f0e45f3d8ea
+
+	/// City-months behind the mandi share.
+	measure 'City-months shown' = COUNTROWS(mart_city_month)
+		formatString: #,0
+		lineageTag: 3a134020-5c52-5371-bedb-69545e3ecadc
+
+	/// Says how much data is behind the mandi share.
+	measure 'Data note' = IF(COUNTROWS(mart_city_month) >= 12, "Based on " & FORMAT([City-months shown], "#,0") & " monthly prices in " & [Cities shown] & " cities", "Not enough data for this choice")
+		lineageTag: a216c9ee-3222-5a66-9e39-94c7e41b6663
+
+	/// A warning when rice is part of the choice.
+	measure 'Rice note' = IF(CALCULATE(COUNTROWS(mart_city_month), mart_city_month[is_weak] = TRUE()) > 0, "Rice: mandi and shop varieties probably differ")
+		lineageTag: 80baaf8e-aff2-5e4b-b5fd-b10ab18aa94c
+
+	column month_key
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		lineageTag: 75d16d3c-7a64-5875-928c-92073383d830
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column city_key
+		dataType: int64
+		isHidden
+		lineageTag: 0f4f7515-efe2-55e9-a039-5abe859364c7
+		summarizeBy: none
+		sourceColumn: city_key
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: fb4d5f44-a38c-57c0-a5e9-b80775669cd7
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column shop_per_kg
+		dataType: double
+		lineageTag: 45a1af9c-b47a-52bf-a7e8-6da90fad72af
+		summarizeBy: none
+		sourceColumn: shop_per_kg
+
+	column mandi_per_kg
+		dataType: double
+		lineageTag: 4bd534e5-11f2-507f-a71d-a87c16dad05e
+		summarizeBy: none
+		sourceColumn: mandi_per_kg
+
+	column mandi_days
+		dataType: int64
+		lineageTag: d986d09f-9a2f-506c-9019-29a023f6af65
+		summarizeBy: none
+		sourceColumn: mandi_days
+
+	column mandi_share
+		dataType: double
+		formatString: 0%
+		lineageTag: fc43822a-4a0c-5b3b-b683-5d5695c7c4fb
+		summarizeBy: none
+		sourceColumn: mandi_share
+
+	column match
+		dataType: string
+		lineageTag: aa5c8327-3ab4-5942-94ea-4d0f5879feab
+		summarizeBy: none
+		sourceColumn: match
+
+	column is_weak
+		dataType: boolean
+		lineageTag: 34922d4a-ff3b-5906-9fd9-684c82e5994c
+		summarizeBy: none
+		sourceColumn: is_weak
+
+	partition mart_city_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_city_month.parquet"))
+				in
+				    Source

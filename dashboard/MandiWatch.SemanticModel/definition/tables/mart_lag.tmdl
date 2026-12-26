@@ -1,0 +1,52 @@
+table mart_lag
+	lineageTag: 7938a6c2-479d-5892-9e0d-b9ea45da2e4a
+
+	/// How well shop price changes match earlier changes. 1 is a perfect match. Choose one food.
+	measure 'Match score' = SELECTEDVALUE(mart_lag[match_score])
+		formatString: 0.00
+		lineageTag: eeac4947-13c3-5c2f-bf9b-926bceae726d
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: 53630c32-ebc7-58c0-85e5-b4b50ce4946f
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column source
+		dataType: string
+		lineageTag: 7e6aab2b-3ad3-57b2-9d97-93eaec8090ae
+		summarizeBy: none
+		sourceColumn: source
+
+	column lag_days
+		dataType: int64
+		lineageTag: 3cf4a6fc-c240-5233-89d2-c67795b02877
+		summarizeBy: none
+		sourceColumn: lag_days
+
+	column match_score
+		dataType: double
+		lineageTag: be66a8e0-0e94-5494-9246-de92c2f75286
+		summarizeBy: none
+		sourceColumn: match_score
+
+	column low
+		dataType: double
+		lineageTag: 5d5173a8-2470-54e2-88fe-2a464254ea81
+		summarizeBy: none
+		sourceColumn: low
+
+	column high
+		dataType: double
+		lineageTag: cca2eeeb-74d3-55ae-9306-e47672599c0c
+		summarizeBy: none
+		sourceColumn: high
+
+	partition mart_lag = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_lag.parquet"))
+				in
+				    Source

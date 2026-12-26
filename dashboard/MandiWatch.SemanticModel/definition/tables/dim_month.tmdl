@@ -1,0 +1,24 @@
+table dim_month
+	lineageTag: 6f4f5023-e232-502f-a918-c87d8d36f512
+
+	column month
+		dataType: int64
+		isHidden
+		lineageTag: b1a56d19-877c-5360-b4b1-93419e6828a0
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		lineageTag: 68c0d393-9fd5-501a-b015-764056c96eaa
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+	partition dim_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_month.parquet"))
+				in
+				    Source

@@ -110,3 +110,9 @@ def test_city_table_has_each_city(make_season):
         ).fetchall()
     )
     assert rows == {c: 185 if c < 6 else 100 for c in CITIES}
+
+
+def test_month_names_are_in_order(make_season):
+    names = make_season().sql("select month, month_name from dim_month order by 1").fetchall()
+    assert len(names) == 12
+    assert (names[0], names[11]) == ((1, "Jan"), (12, "Dec"))

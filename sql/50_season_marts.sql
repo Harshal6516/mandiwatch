@@ -74,4 +74,10 @@ GROUP BY ALL
 HAVING count(*) >= 5;
 ALTER TABLE mart_season_city ADD PRIMARY KEY (commodity_key, city_key, month);
 
+-- Month names for the charts. The number keeps them in order.
+CREATE OR REPLACE TABLE dim_month AS
+SELECT number::INTEGER AS month, strftime(make_date(2020, number::INTEGER, 1), '%b') AS month_name
+FROM range(1, 13) AS months(number);
+ALTER TABLE dim_month ADD PRIMARY KEY (month);
+
 DROP TABLE season_ratio;

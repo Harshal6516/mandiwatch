@@ -1,0 +1,64 @@
+"""The Power BI model must match the tables it reads, or the report breaks when it refreshes."""
+
+import re
+
+import pytest
+from test_dashboard_export import con  # noqa: F401  (the fixture with every dashboard table)
+
+from mandiwatch.config import ROOT
+
+MODEL = ROOT / "dashboard" / "MandiWatch.SemanticModel" / "definition"
+TYPES = {
+    "INTEGER": "int64",
+    "BIGINT": "int64",
+    "DOUBLE": "double",
+    "VARCHAR": "string",
+    "BOOLEAN": "boolean",
+    "DATE": "dateTime",
+}
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig")
+
+
+def model_columns():
+    """Every column in the model, as (table, column): type."""
+    found = {}
+    for path in (MODEL / "tables").glob("*.tmdl"):
+        for block in re.split(r"\n\tcolumn ", read(path))[1:]:
+            source = re.search(r"\n\t\tsourceColumn: (\S+)", block)[1]
+            found[path.stem, source] = re.search(r"\n\t\tdataType: (\S+)", block)[1]
+    return found
+
+
+def test_model_columns_exist_in_the_exported_files(con):  # noqa: F811
+    columns = model_columns()
+    assert len({table for table, _ in columns}) == 14
+    for table in {table for table, _ in columns}:
+        real = {name: TYPES[kind] for name, kind, *_ in con.sql(f"describe {table}").fetchall()}
+        assert {c: kind for (t, c), kind in columns.items() if t == table} == real, table
+
+
+def test_measures_and_relationships_use_real_columns():
+    columns = set(model_columns())
+    used = {
+        pair
+        for path in (MODEL / "tables").glob("*.tmdl")
+        for pair in re.findall(r"\b((?:mart|dim)_\w+)\[(\w+)\]", read(path))
+    }
+    links = re.findall(r"(?:from|to)Column: (\w+)\.(\w+)", read(MODEL / "relationships.tmdl"))
+    assert used
+    assert links
+    assert used | set(links) <= columns
+
+
+def test_filters_flow_one_way():
+    text = read(MODEL / "relationships.tmdl")
+    assert "bothDirections" not in text
+    assert "isActive: false" not in text
+
+
+@pytest.mark.parametrize("name", ["localSettings.json", "cache.abf"])
+def test_private_power_bi_files_are_ignored(name):
+    assert f"**/.pbi/{name}" in read(ROOT / ".gitignore").splitlines()

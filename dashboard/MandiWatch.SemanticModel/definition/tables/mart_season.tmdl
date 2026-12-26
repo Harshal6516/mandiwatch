@@ -1,0 +1,83 @@
+table mart_season
+	lineageTag: c071ec28-1f61-5c84-ad3f-0809c3bd7453
+
+	/// 100 is a normal price for the time and place.
+	measure 'Season index' = SELECTEDVALUE(mart_season[season_index])
+		formatString: 0
+		lineageTag: 5fcab40e-8af1-5174-be56-8fbb90a94730
+
+	/// Choose one food.
+	measure 'Cheapest month' = IF(HASONEVALUE(dim_commodity[commodity]), MAXX(TOPN(1, mart_season, mart_season[season_index], ASC, mart_season[month], ASC), RELATED(dim_month[month_name])))
+		lineageTag: e65cf11c-531e-5467-9596-64712cf71ac5
+
+	/// Choose one food.
+	measure 'Dearest month' = IF(HASONEVALUE(dim_commodity[commodity]), MAXX(TOPN(1, mart_season, mart_season[season_index], DESC, mart_season[month], ASC), RELATED(dim_month[month_name])))
+		lineageTag: 88406528-cf16-53df-8bf0-06b8f1111b35
+
+	/// Whether the season is big enough and holds in most years.
+	measure 'Season note' = IF(HASONEVALUE(dim_commodity[commodity]), IF(SELECTEDVALUE(mart_season[is_seasonal]), "Real season", "No strong season"))
+		lineageTag: 8fa36af7-c6cf-5c3b-8930-e2b22058829f
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: db2d1888-9312-5b3a-8e4f-81b622a844c1
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column month
+		dataType: int64
+		isHidden
+		lineageTag: 9f268671-7a74-519b-83f8-6c70c1909ac9
+		summarizeBy: none
+		sourceColumn: month
+
+	column season_index
+		dataType: double
+		lineageTag: e051002f-d717-52ef-967b-03c25bcfe637
+		summarizeBy: none
+		sourceColumn: season_index
+
+	column lowest_index
+		dataType: double
+		lineageTag: a3c84700-4f53-59d2-9bdc-e6095dbb2723
+		summarizeBy: none
+		sourceColumn: lowest_index
+
+	column highest_index
+		dataType: double
+		lineageTag: b190c468-291b-5ff6-a1d0-b72a5c7e0e12
+		summarizeBy: none
+		sourceColumn: highest_index
+
+	column years
+		dataType: int64
+		lineageTag: 4a18d92e-cf45-5f8a-b5c5-68defdd66b11
+		summarizeBy: none
+		sourceColumn: years
+
+	column years_above_normal
+		dataType: int64
+		lineageTag: 9f556d1e-f96f-5ead-95f5-5fda966b72a3
+		summarizeBy: none
+		sourceColumn: years_above_normal
+
+	column years_below_normal
+		dataType: int64
+		lineageTag: 82f1291e-e8b1-58d5-8c35-2239aa2b17e7
+		summarizeBy: none
+		sourceColumn: years_below_normal
+
+	column is_seasonal
+		dataType: boolean
+		lineageTag: 17409c1e-a838-5bc7-a6c5-24ddb210cbac
+		summarizeBy: none
+		sourceColumn: is_seasonal
+
+	partition mart_season = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_season.parquet"))
+				in
+				    Source
