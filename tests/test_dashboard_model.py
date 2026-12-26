@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 
 import pytest
 from test_dashboard_export import con  # noqa: F401  (the fixture with every dashboard table)
@@ -89,3 +90,25 @@ def test_charts_use_real_fields():
     assert fields
     columns = {("Column", *column) for column in model_columns()}
     assert fields <= columns | {("Measure", *measure) for measure in measures}
+
+
+def test_no_home_folder_is_stored_in_git():
+    # Searches what Git holds, not the working copy, which needs a real path for Power BI.
+    found = subprocess.run(
+        [
+            "git",
+            "grep",
+            "--cached",
+            "-l",
+            "-i",
+            "-E",
+            r"[a-z]:[\\/]+users[\\/]+",
+            "--",
+            "dashboard",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert found.returncode in (0, 1), found.stderr
+    assert found.stdout.splitlines() == []

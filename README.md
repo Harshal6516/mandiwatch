@@ -88,6 +88,16 @@ Built this way, mandi prices end on 20 April 2026. The numbers above also includ
 data.gov.in for later days. It is optional: put a free API key in `.env` (see `.env.example`), then
 run `uv run python -m mandiwatch.mandi`, and the same again with `--cities`.
 
+## Open the dashboard
+
+You need Power BI Desktop, which is free and runs on Windows. Run the commands above first, because
+they write the dashboard's tables to `dashboard/data`.
+
+1. Open `dashboard/MandiWatch.pbip`.
+2. Choose **Transform data > Edit parameters** and set `DataFolder` to the full path of your
+   `dashboard\data` folder, ending with `\`.
+3. Choose **Apply changes**, or **Refresh** if it does not appear.
+
 ## How it works
 
 ```mermaid
