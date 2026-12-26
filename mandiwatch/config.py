@@ -1,5 +1,6 @@
 """Paths and scope shared by every step."""
 
+import csv
 from datetime import date
 from pathlib import Path
 
@@ -21,3 +22,9 @@ MANDI_STATES = [
     "Uttar Pradesh",
     "West Bengal",
 ]
+
+
+def read_commodities() -> list[dict]:
+    """The commodity seed, with `commodity_key` as a number."""
+    with (SEEDS_DIR / "commodity.csv").open(encoding="utf-8", newline="") as file:
+        return [row | {"commodity_key": int(row["commodity_key"])} for row in csv.DictReader(file)]
