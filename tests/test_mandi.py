@@ -91,3 +91,59 @@ def test_every_spelling_is_downloaded():
     assert counts == {("Maharashtra", "Onion", "Lasalgaon"): 4}
     asked = {f["Market"] for f, _, _ in client.calls if "Market" in f}
     assert asked == {"Lasalgaon", "Lasalgaon APMC", "APMC Lasalgaon "}
+
+
+DELHI = {"city": "Delhi", "gov_state": "NCT of Delhi", "gov_district": "Delhi", "prefer": "Azadpur"}
+
+
+def delhi(market, days, commodity="Onion", district="Delhi", year=2016):
+    return [
+        {
+            "State": "NCT of Delhi",
+            "District": district,
+            "Commodity": commodity,
+            "Market": market,
+            "Arrival_Date": f"{day + 1:02}/02/{year}",
+        }
+        for day in range(days)
+    ]
+
+
+def test_city_uses_its_own_mandi_even_if_another_is_more_regular():
+    records = delhi("Shahdara", 20) + delhi("Azadpur APMC", 12)
+    assert mandi.match_cities(records, [DELHI]) == [
+        mandi.CityMandi("Delhi", "Onion", "NCT of Delhi", "Azadpur", "city", 12)
+    ]
+
+
+def test_city_falls_back_to_the_most_regular_mandi_in_its_district():
+    records = delhi("Azadpur", 3) + delhi("Narela", 20) + delhi("Najafgarh", 15)
+    records += delhi("Elsewhere", 25, district="Other")
+    match = mandi.match_cities(records, [DELHI])[0]
+    assert (match.mandi, match.match, match.days) == ("Narela", "district", 20)
+
+
+def test_city_without_a_regular_mandi_has_no_match():
+    assert mandi.match_cities(delhi("Azadpur", 11), [DELHI]) == []
+
+
+def test_city_match_ignores_years_after_2023():
+    assert mandi.match_cities(delhi("Azadpur", 20, year=2025), [DELHI]) == []
+
+
+def test_city_match_is_made_per_commodity():
+    records = delhi("Azadpur", 20) + delhi("Narela", 20, commodity="Wheat")
+    found = {m.commodity: m.mandi for m in mandi.match_cities(records, [DELHI])}
+    assert found == {"Onion": "Azadpur", "Wheat": "Narela"}
+
+
+def test_city_with_no_preferred_name_uses_the_district():
+    match = mandi.match_cities(delhi("Narela", 20), [DELHI | {"prefer": ""}])[0]
+    assert (match.mandi, match.match) == ("Narela", "district")
+
+
+def test_download_cities_adds_lasalgaon_for_onion():
+    lasalgaon = row("Lasalgaon", "15/02/2015") | {"District": "Nashik"}
+    client = FakeClient(delhi("Azadpur", 1) + [lasalgaon])
+    assert mandi.download_cities(client, ["Onion"], [DELHI], date(2015, 3, 1)) == []
+    assert {f["Market"] for f, _, _ in client.calls if "Market" in f} == {"Lasalgaon"}

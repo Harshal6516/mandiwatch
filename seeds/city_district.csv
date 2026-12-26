@@ -1,0 +1,48 @@
+market_id,city,gov_state,gov_district,prefer
+923,Ahmedabad,Gujarat,Ahmedabad,Ahmedabad
+959,Rajkot,Gujarat,Rajkot,Rajkot
+926,Bengaluru,Karnataka,Bangalore,Bangalore
+935,Dharwad,Karnataka,Dharwad,Hubli
+928,Bhopal,Madhya Pradesh,Bhopal,Bhopal
+1780,Gwalior,Madhya Pradesh,Gwalior,Lashkar
+942,Indore,Madhya Pradesh,Indore,Indore
+1785,Jabalpur,Madhya Pradesh,Jabalpur,Jabalpur
+955,Mumbai,Maharashtra,Mumbai,Vashi
+956,Nagpur,Maharashtra,Nagpur,Nagpur
+934,Delhi,NCT of Delhi,Delhi,Azadpur
+925,Amritsar,Punjab,Amritsar,Amritsar
+973,Bathinda,Punjab,Bhatinda,Bathinda
+953,Ludhiana,Punjab,Ludhiana,Ludhiana
+944,Jaipur,Rajasthan,Jaipur,Jaipur
+946,Jodhpur,Rajasthan,Jodhpur,Jodhpur
+951,Kota,Rajasthan,Kota,Kota
+941,Hyderabad,Telangana,Hyderabad,
+922,Agra,Uttar Pradesh,Agra,Agra
+947,Kanpur,Uttar Pradesh,Kanpur,Kanpur
+952,Lucknow,Uttar Pradesh,Lucknow,Lucknow
+970,Varanasi,Uttar Pradesh,Varanasi,Varanasi
+950,Kolkata,West Bengal,Kolkata,
+964,Siliguri,West Bengal,Darjeeling,Siliguri
+971,Vijaywada,Andhra Pradesh,Krishna,Vijayawada
+939,Guwahati,Assam,Kamrup,Guwahati
+927,Bhagalpur,Bihar,Bhagalpur,Bhagalpur
+957,Patna,Bihar,Patna,Patna
+930,Chandigarh,Chandigarh,Chandigarh,Chandigarh
+958,Raipur,Chattisgarh,Raipur,Raipur
+1393,Panaji,Goa,North Goa,
+1779,Gurgaon,Haryana,Gurgaon,Gurgaon
+940,Hisar,Haryana,Hissar,Hissar
+948,Karnal,Haryana,Karnal,Karnal
+1782,Panchkula,Haryana,Panchkula,Panchkula
+954,Mandi,Himachal Pradesh,Mandi,Mandi(Mandi)
+963,Shimla,Himachal Pradesh,Shimla,Shimla
+960,Ranchi,Jharkhand,Ranchi,Ranchi
+938,Ernakulam,Kerala,Ernakulam,
+1781,Kozhikode,Kerala,Kozhikode(Calicut),Palayam
+966,T.Puram,Kerala,Thiruvananthapuram,Chala
+962,Shillong,Meghalaya,East Khasi Hills,Shillong
+932,Cuttack,Odisha,Cuttack,Cuttack
+929,Bhubaneshwar,Odisha,Khurda,Aiginia
+961,Sambalpur,Odisha,Sambalpur,Sambalpur
+921,Agartala,Tripura,West District,
+933,Dehradun,Uttrakhand,Dehradoon,Dehradoon
