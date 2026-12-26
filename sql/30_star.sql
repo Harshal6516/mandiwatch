@@ -65,15 +65,19 @@ ALTER TABLE dim_harvest_month ADD PRIMARY KEY (commodity_key, season, month);
 
 -- Facts --------------------------------------------------------------------------------------
 
--- A mandi can report several varieties and grades a day. They become one row.
+-- A mandi can report several varieties and grades a day. They become one row. If only some of them
+-- have a minimum or maximum, the others count with their modal price, so the range always holds
+-- the typical price.
 CREATE OR REPLACE TABLE fct_mandi_price_daily AS
 SELECT
     date AS date_key,
     commodity_key,
     market_key,
-    min(min_per_kg) AS min_per_kg,
+    CASE WHEN count(min_per_kg) > 0 THEN min(COALESCE(min_per_kg, modal_per_kg)) END
+        AS min_per_kg,
     median(modal_per_kg) AS modal_per_kg,
-    max(max_per_kg) AS max_per_kg,
+    CASE WHEN count(max_per_kg) > 0 THEN max(COALESCE(max_per_kg, modal_per_kg)) END
+        AS max_per_kg,
     count(*)::INTEGER AS rows_used
 FROM clean_mandi_price
 GROUP BY ALL;

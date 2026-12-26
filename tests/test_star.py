@@ -101,7 +101,7 @@ def test_varieties_become_one_daily_row(make_star):
     rows = con.sql(
         "select min_per_kg, modal_per_kg, max_per_kg, rows_used from fct_mandi_price_daily"
     ).fetchall()
-    assert rows == [(8.0, 12.0, 15.0, 3)]
+    assert rows == [(8.0, 12.0, 30.0, 3)]
 
 
 def test_missing_day_has_no_fact_row(star):
@@ -162,3 +162,18 @@ def test_day_check_is_carried_over(make_star):
     assert con.sql("select date_key, states, is_suspect from fct_day_check").fetchall() == [
         (date(2020, 1, 1), 5, True)
     ]
+
+
+def test_typical_price_stays_inside_the_range_when_a_variety_has_no_range(make_star):
+    con = make_star(
+        mandi=[
+            mandi_row("01/02/2015", ("1000", "1500", "1200")),
+            mandi_row("01/02/2015", ("0", "0", "3000"), Variety="White"),
+            mandi_row("01/02/2015", ("0", "0", "3100"), Variety="Nasik"),
+            mandi_row("02/02/2015", ("0", "0", "3000")),
+        ]
+    )
+    rows = con.sql(
+        "select min_per_kg, modal_per_kg, max_per_kg from fct_mandi_price_daily order by date_key"
+    ).fetchall()
+    assert rows == [(10.0, 30.0, 31.0), (None, 30.0, None)]
