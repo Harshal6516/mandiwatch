@@ -12,7 +12,7 @@ Produced by `uv run python -m mandiwatch.build`.
 | Source | Rows kept | Rows rejected | From | To | Places |
 | --- | --- | --- | --- | --- | --- |
 | city | 75,740 | 2,087 | 2015-01-01 | 2023-07-01 | 163 cities |
-| mandi | 1,497,885 | 5,086 | 2015-01-01 | 2026-12-25 | 274 mandis |
+| mandi | 1,497,694 | 5,277 | 2015-01-01 | 2026-12-25 | 274 mandis |
 | retail | 849,141 | 15,139 | 2015-01-01 | 2023-11-03 | 34 states |
 | wholesale | 899,235 | 17,065 | 2015-01-01 | 2024-08-28 | 34 states |
 
@@ -21,10 +21,11 @@ Produced by `uv run python -m mandiwatch.build`.
 | Source | Reason | Rows | Share of source |
 | --- | --- | --- | --- |
 | city | not_a_city | 2,087 | 2.68% |
-| mandi | conflicting_duplicate | 2,444 | 0.16% |
+| mandi | conflicting_duplicate | 2,376 | 0.16% |
 | mandi | duplicate | 2,116 | 0.14% |
 | mandi | min_modal_max_order | 445 | 0.03% |
-| mandi | jump_over_10x | 81 | 0.01% |
+| mandi | price_too_low | 294 | 0.02% |
+| mandi | jump_over_10x | 46 | 0.00% |
 | retail | missing_price | 15,139 | 1.75% |
 | wholesale | missing_price | 17,057 | 1.86% |
 | wholesale | jump_over_10x | 8 | 0.00% |
@@ -57,7 +58,7 @@ A gap is 5 or more missing days in a row for one commodity in one place, or any 
 | Source | Gaps | Series with a gap or more | Median length | Longest |
 | --- | --- | --- | --- | --- |
 | city | 1,610 | 600 of 1463 | 1 | 94 |
-| mandi | 21,283 | 553 of 564 | 7 | 3,409 |
+| mandi | 21,284 | 553 of 564 | 7 | 3,409 |
 | retail | 5,494 | 339 of 339 | 7 | 1,046 |
 | wholesale | 5,352 | 339 of 339 | 7 | 2,756 |
 
@@ -99,10 +100,10 @@ The median markup over all states and days that have both prices. A suspect day 
 
 | What | Count |
 | --- | --- |
-| Mandi days built from more than one variety or grade | 113,311 |
-| All mandi days | 1,360,949 |
+| Mandi days built from more than one variety or grade | 113,309 |
+| All mandi days | 1,360,761 |
 | Mandi series that stop before September 2025, out of 564 | 95 |
-| Kept daily prices over 10 times, or under a tenth of, the median of the 7 kept before | 22 |
+| Kept daily prices over 10 times, or under a tenth of, the median of the 7 kept before | 10 |
 
 ### Kaggle copy against our own mandi download
 
@@ -132,13 +133,17 @@ These notes describe the build of 26 Dec 2026. I read a sample of rejected rows 
   file lists as if they were cities. No real city lost a row.
 - **State prices, 1.75% and 1.86%.** These are blank prices in the source, not wrong ones. The
   other 8 wholesale rejects are tomato at 71 to 140 rupees per kg after a week of far lower prices.
-- **Mandi, conflicting prices.** All 2,444 come from our own download, from October 2025 on. The
+- **Mandi, conflicting prices.** All 2,376 come from our own download, from October 2025 on. The
   Kaggle copy has none.
 - **Mandi, wrong order.** The sample was mostly wheat and gram in Madhya Pradesh in 2024, with a
   typical price just outside the day's lowest and highest.
-- **Mandi, jumps over 10 times.** Many are plain unit mistakes, such as onion at 0.12 rupees per kg
-  in Kalyan when nearby days were 26. Some are good prices that follow a run of mistakes, such as
-  tomato at 35 in Patti.
-- **22 kept prices still jump over 10 times.** 8 are tomato in Patti, where unit mistakes last for
-  months: 200 kept Patti prices are under half a rupee per kg. The rule accepts a new level once it
-  lasts, so it cannot tell these from a real change.
+- **Mandi, too low.** 294 prices are under 0.5 rupees per kg, a limit chosen by judgement. 204 are
+  tomato in Patti, which fell to 0.0001 in late 2026 while other Punjab mandis were near 22. The
+  jump rule had missed them because each day was close to the day before. Before this rule, 205 of
+  the 294 were kept, and 9 good Patti prices of 15 to 36 were rejected as jumps.
+- **Mandi, jumps over 10 times.** 46 rows. Many are unit mistakes in the other direction, such as
+  gram at 488 in Amarawati when nearby days were 48.
+- **10 kept prices still jump over 10 times.** 7 are in two Jodhpur markets in 2015 and 3 are
+  wholesale tomato in January 2015. The rule accepts a new level once it lasts.
+- **Doubtful prices still kept.** 38 Patti tomato prices from 1 May to 13 June 2026 sit in the slide.
+  5 mandi prices are over 200 rupees per kg, 3 of them rice in Najafgarh in November 2025.

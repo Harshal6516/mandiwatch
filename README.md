@@ -8,7 +8,7 @@ urad, masoor and gram from 2015.
 
 | Prices | Level of detail | Dates | Rows kept |
 |---|---|---|---|
-| Mandi | 274 mandis, daily | Jan 2015 to Dec 2026 | 1,497,885 |
+| Mandi | 274 mandis, daily | Jan 2015 to Dec 2026 | 1,497,694 |
 | Wholesale | 34 states, daily | Jan 2015 to Aug 2024 | 899,235 |
 | Shop | 34 states, daily | Jan 2015 to Nov 2023 | 849,141 |
 | Shop | 163 cities, monthly (55 have 80 or more months) | Jan 2015 to Jul 2023 | 75,740 |
@@ -77,9 +77,9 @@ The rules that matter most:
   their district. There are no arrival volumes in the source, so "main mandi" means the one that reports most often.
 - **Wholesale prices are missing for the whole country from 27 March to 6 August 2023,** which
   includes the July 2023 tomato price spike.
-- **Some wrong units remain.** The jump check compares a price with the 7 before it, so a mistake
-  that lasts can pass. The worst case is tomato in Patti, Punjab: 200 of its 293 prices from
-  December 2025 on are under half a rupee per kg. Leave it out from then on.
+- **Some wrong prices remain.** Mandi prices under half a rupee per kg are rejected, and so are jumps
+  over 10 times, but a slow slide can pass. Tomato in Patti, Punjab slid from May 2026 until every
+  price was rejected, so leave it out from then on.
 - **Harvest months for tur and urad are not confirmed.** See the `basis` column.
 
 ## Data credits

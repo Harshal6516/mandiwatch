@@ -212,3 +212,34 @@ def test_rejected_mandi_row_shows_market_and_modal_price(make_clean):
         " price_per_kg from rejected_rows"
     ).fetchall()
     assert rows == [("mandi", 2, True, 12.5)]
+
+
+def test_mandi_price_under_half_a_rupee_per_kg_is_rejected(make_clean):
+    con = make_clean(
+        mandi=[
+            mandi_row("01/02/2015", ("0.01", "0.01", "0.01")),
+            mandi_row("02/02/2015", ("49", "49", "49")),
+            mandi_row("03/02/2015", ("50", "50", "50")),
+        ]
+    )
+    assert reasons(con) == [("price_too_low",)] * 2
+    assert con.sql("select modal_per_kg from clean_mandi_price").fetchall() == [(0.5,)]
+
+
+def test_good_prices_survive_a_run_of_far_too_low_ones(make_clean):
+    # Patti tomato, 2026: the wrong prices must not become the usual level.
+    prices = ["2000"] * 4 + ["0.01"] * 8 + ["2200"] * 2
+    days = [f"{day:02}/02/2015" for day in range(1, len(prices) + 1)]
+    con = make_clean(mandi=[mandi_row(d, (p, p, p)) for d, p in zip(days, prices, strict=True)])
+    assert reasons(con) == [("price_too_low",)] * 8
+
+
+def test_a_too_low_price_still_conflicts_with_its_twin(make_clean):
+    # Gudimalkapur, 9 Dec 2025: 0.16 and 1,600 rupees per kg for one day. The usual price was 20.
+    con = make_clean(
+        mandi=[
+            mandi_row("01/02/2015", ("8", "32", "16")),
+            mandi_row("01/02/2015", ("80000", "320000", "160000")),
+        ]
+    )
+    assert reasons(con) == [("price_too_low",), ("conflicting_duplicate",)]

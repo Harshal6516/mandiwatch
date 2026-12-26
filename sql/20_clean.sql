@@ -27,6 +27,9 @@ SELECT
         WHEN price IS NULL THEN 'missing_price'
         WHEN price <= 0 OR COALESCE(low <= 0, false) OR COALESCE(high <= 0, false)
             THEN 'price_not_positive'
+        -- Under half a rupee per kg is a recording mistake. In 2026 Patti's tomato prices slid to
+        -- 0.0001, too slowly for the jump rule below. Rows rejected here never count as earlier rows.
+        WHEN source = 'mandi' AND price < 0.5 THEN 'price_too_low'
         WHEN COALESCE(low > price, false) OR COALESCE(price > high, false)
             THEN 'min_modal_max_order'
     END AS reason
@@ -36,18 +39,20 @@ FROM every_row;
 CREATE OR REPLACE TEMP TABLE repeated_row AS
 SELECT source, raw_id, 'duplicate' AS reason
 FROM checked_row
-WHERE reason IS NULL
+WHERE COALESCE(reason, 'price_too_low') = 'price_too_low'
 QUALIFY row_number() OVER (
     PARTITION BY source, commodity_key, place_key, variety, grade, date, low, price, high
     ORDER BY raw_id
 ) > 1;
 
 -- Different prices for one day: nothing says which is right, so none is kept.
+-- A price that is too low still counts here, because its twin is often wrong too: one mandi listed
+-- tomato at both 0.16 and 1,600 rupees per kg for a day when the usual price was 20.
 CREATE OR REPLACE TEMP TABLE conflicting_row AS
 SELECT source, raw_id, 'conflicting_duplicate' AS reason
 FROM checked_row
 ANTI JOIN repeated_row USING (source, raw_id)
-WHERE reason IS NULL
+WHERE COALESCE(reason, 'price_too_low') = 'price_too_low'
 QUALIFY count(*) OVER (
     PARTITION BY source, commodity_key, place_key, variety, grade, date
 ) > 1;
