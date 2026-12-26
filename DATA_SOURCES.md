@@ -103,7 +103,23 @@ Attribution.
 
 Festival dates come from the Python `holidays` package. 13 festivals are kept.
 
+## Kaggle copy of the data.gov.in data, tested 26 Dec 2026: passed for 2016 and 2023
+
+`khandelwalmanas/daily-commodity-prices-india`, version 134, files last changed 23 Apr 2026.
+Government Open Data License - India. Yearly Parquet files; 2015 to 2026 is about 439 MB. No
+sign-in was needed. It covers every mandi. Only 2016 (32,009,859 bytes) and 2023 (38,856,693 bytes)
+have been downloaded and compared with our own download, for our 10 commodities:
+
+| Compared with | Our rows | Kaggle rows | Ours missing there | Extra there |
+|---|---|---|---|---|
+| Mandis whose download fitted on one page | 157,204 | 157,204 | 0 | 0 |
+| Every mandi in India on 8 sample dates | 18,316 | 18,316 | 0 | 0 |
+| Mandis hit by the paging fault | 102,688 | 109,861 | 0 | 7,173 |
+
+So it is complete where we can check it, and it holds rows the paging fault made us miss. The
+only difference is spacing: "Kanpur(Grain)" is "Kanpur (Grain)" there, also in varieties and
+in the name of gram. Rows were matched after making that spacing the same.
+
 ## Backups, not downloaded or tested
 
-- Kaggle `khandelwalmanas/daily-commodity-prices-india`: a copy of the data.gov.in data above.
 - Mendeley `ds9jmxp9zy`: onion only, 2014 to 2024, with daily arrivals. CC BY 4.0. For Stage 3.
