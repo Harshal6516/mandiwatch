@@ -9,10 +9,12 @@ urad, masoor and gram from 2015.
 These use prices from 2015 to 2023.
 
 1. **For tomato, onion and potato, the farm-market price is a little over half of the shop price.**
-   It is 56% for tomato, 60% for onion and 58% for potato, against 86% for wheat. About two-thirds
-   of the vegetable gap appears after the wholesale stage.
+   It is 56% for tomato, 60% for onion and 58% for potato, against 86% for wheat. The gap
+   opens on both sides of the wholesale stage, and the split differs a lot by state: 32% to 40% of
+   it comes after wholesale in Telangana, but 87% to 89% in Maharashtra.
 2. **Shops follow the farm market about 10 to 12 days later.** The best match is 10 days for onion,
-   11 for tomato and 12 for potato. Potato is the least certain.
+   11 for tomato and 12 for potato. Potato is the least certain. These are averages across states,
+   and a single state can differ.
 3. **Only three of the ten foods have a real price season.** Tomato is usually cheapest in March and
    dearest in July, onion cheapest in April and dearest in November, and potato cheapest in March
    and dearest in November. Onion is 28% below normal in April and 24% above in November. Rice,
@@ -20,13 +22,16 @@ These use prices from 2015 to 2023.
 
 ## 3 recommendations
 
-1. **Government price teams: study the step from wholesale to shop first, starting with vegetables.**
-   Collect transport, waste, rent and margin costs for that step.
+1. **Government price teams: find out where the vegetable gap opens, state by state.** Collect
+   transport, waste, rent and margin costs for the step before wholesale and the step after it, and
+   start with the bigger one in each state.
    *Limit: the gap is not profit. This data has no costs, so it cannot say why the gap exists.*
 2. **City price-monitoring teams: use a jump in the mandi price as an early warning.** When tomato or
-   onion rises 25% or more in two weeks, check supply that week, before shops catch up.
-   *Limit: it says when shops tend to move, not by how much, and it has not been tested as an alarm
-   on new data.*
+   onion rises 25% or more in two weeks, check supply that week. Shop prices then rose over 5%
+   within four weeks 64% of the time for tomato and 72% for onion, against 46% and 39% in any four
+   weeks.
+   *Limit: there are false alarms. Shops did not rise at all after 26% of tomato jumps and 18% of
+   onion jumps, and this has not been tested on new data.*
 3. **Managers of onion stocks: buy around April to June and release from October to December.** Those
    are the months when shop prices are usually lowest and highest.
    *Limit: storage costs and spoilage are not in this data, so it cannot show that storing pays.*
@@ -42,7 +47,9 @@ Three Power BI pages, shown here for onion.
 ![Page 1: onion costs 14.2 rupees per kg at the mandi, 17.9 at wholesale and 24.3 in shops, with the mandi share of the shop price for each city](dashboard/screenshots/page-1-farm-market-to-shop.png)
 
 This page shows 56.9% for onion, not 60%, because it opens with only the cities that have their own
-mandi. The 60% also counts cities matched to a mandi in the same district.
+mandi. The 60% also counts cities matched to a mandi in the same district. The three bars use only
+the 18 states that report all three prices, so they give a slightly different wholesale share from
+the 78.9% on the card, which covers 34 states.
 
 **2. How fast shops react.** What shop prices do after the mandi price moves.
 
@@ -138,6 +145,8 @@ The rules that matter most:
   their district. There are no arrival volumes in the source, so "main mandi" means the one that reports most often.
 - **Wholesale prices are missing for the whole country from 27 March to 6 August 2023,** which
   includes the July 2023 tomato price spike.
+- **Some mandis mix varieties.** One clear case, a second onion at Chala, is left out. Other mandis
+  were not reviewed, so a few cities' shares may be too high or too low.
 - **Some wrong prices remain.** Mandi prices under half a rupee per kg are rejected, and so are jumps
   over 10 times, but a slow slide can pass. Tomato in Patti, Punjab slid from May 2026 until every
   price was rejected, so leave it out from then on.
@@ -147,9 +156,9 @@ The rules that matter most:
 
 | Source | Licence |
 |---|---|
-| Mandi prices: data.gov.in, through the [Kaggle copy](https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india) by Manas Khandelwal | Government Open Data License - India |
-| State wholesale and shop prices: Department of Consumer Affairs, through India Data Portal | Open Data Commons Attribution |
-| City shop prices: World Food Programme, on the Humanitarian Data Exchange | CC BY-IGO |
+| Mandi prices: data.gov.in, through the [Kaggle copy](https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india) by Manas Khandelwal | [Government Open Data License - India](https://www.data.gov.in/government-open-data-license-india) |
+| State wholesale and shop prices: Department of Consumer Affairs, through India Data Portal | [Open Data Commons Attribution](https://opendatacommons.org/licenses/by/1-0/) |
+| City shop prices: World Food Programme, on the Humanitarian Data Exchange | [CC BY-IGO](https://creativecommons.org/licenses/by/3.0/igo/) |
 
 The raw files and the full database are not in this repository. `dashboard/data` holds only summary
 tables made from these sources. Most are medians by month. The city shop prices are the World Food

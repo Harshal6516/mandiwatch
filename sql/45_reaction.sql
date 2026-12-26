@@ -189,11 +189,47 @@ SELECT
     -- rupees is a smaller percentage for the shop.
     CASE WHEN day_offset >= 0 THEN median(shop_rupees) / median(mandi_rupees) END
         AS rupees_passed_on,
-    count(*)::INTEGER AS events
+    count(*)::INTEGER AS events,
+    any_value(found.events)::INTEGER AS events_found
 FROM path
+JOIN (
+    SELECT commodity_key, direction, count(*) AS events FROM big_move GROUP BY ALL
+) AS found USING (commodity_key, direction)
 WHERE points = 9
 GROUP BY commodity_key, direction, day_offset;
 ALTER TABLE mart_reaction ADD PRIMARY KEY (commodity_key, direction, day_offset);
+
+-- Part 3: is a jump at the mandi a useful warning? --------------------------------------------
+
+-- How often the shop price rises over 5% within 4 weeks of a jump, and within any 4 weeks. It is
+-- read 7, 14, 21 and 28 days later, and all of them are needed.
+CREATE OR REPLACE TABLE mart_after_jump AS
+WITH four_weeks AS (
+    SELECT now.state_key, now.commodity_key, now.date_key,
+        max(later.log_price) - any_value(now.log_price) AS most
+    FROM calm_price AS now
+    CROSS JOIN range(7, 29, 7) AS step(days)
+    JOIN calm_price AS later
+        ON later.source = 'shop'
+        AND later.state_key = now.state_key
+        AND later.commodity_key = now.commodity_key
+        AND later.date_key = now.date_key + step.days::INTEGER
+    WHERE now.source = 'shop'
+    GROUP BY ALL
+    HAVING count(*) = 4
+)
+SELECT
+    commodity_key,
+    count(jump.date_key)::INTEGER AS jumps,
+    avg((most > ln(1.05))::INTEGER) FILTER (jump.date_key IS NOT NULL) AS rose_after_jump,
+    avg((most > ln(1.05))::INTEGER) AS rose_usually,
+    avg((most <= 1e-9)::INTEGER) FILTER (jump.date_key IS NOT NULL) AS not_risen_after_jump
+FROM four_weeks
+LEFT JOIN (SELECT * FROM big_move WHERE direction = 'rise') AS jump
+    USING (state_key, commodity_key, date_key)
+GROUP BY commodity_key
+HAVING count(jump.date_key) > 0;
+ALTER TABLE mart_after_jump ADD PRIMARY KEY (commodity_key);
 
 DROP TABLE daily_price;
 DROP TABLE calm_price;

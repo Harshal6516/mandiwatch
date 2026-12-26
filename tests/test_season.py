@@ -73,6 +73,26 @@ def test_one_odd_year_is_not_a_season(make_season):
     ).fetchall() == [(1, True)]
 
 
+@pytest.mark.parametrize(("november", "seasonal"), [(21.6, False), (22.4, True)])
+def test_a_season_needs_10_points(make_season, november, seasonal):
+    # Every other month costs 20, so these are gaps of about 8 and 12 points.
+    con = make_season(city=city_prices(lambda i: november if i % 12 == 10 else 20))
+    assert con.sql("select distinct is_seasonal from mart_season").fetchall() == [(seasonal,)]
+
+
+@pytest.mark.parametrize(("dear_years", "seasonal"), [(5, False), (6, True)])
+def test_a_season_must_hold_in_80_percent_of_years(make_season, dear_years, seasonal):
+    # November is usually dear and is cheap in the other years. 5 of 7 is 71% and 6 of 7 is 86%.
+    def price(i):
+        if i % 12 != 10:
+            return 20
+        return 40 if i // 12 < dear_years else 10
+
+    con = make_season(city=city_prices(price))
+    dear = "select years_above_normal, years, is_seasonal from mart_season where month = 11"
+    assert con.sql(dear).fetchall() == [(dear_years, 7, seasonal)]
+
+
 def test_ends_of_the_data_are_not_used(make_season):
     # A month needs the months around it. The first 5 and last 4 have too few.
     con = make_season(city=city_prices(lambda i: 20, months=91))

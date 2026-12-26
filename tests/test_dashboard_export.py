@@ -122,7 +122,19 @@ def test_report_shows_the_mandi_share_of_each_year(con):
 
 def test_report_shows_how_much_of_the_gap_comes_after_wholesale(con):
     con.execute("UPDATE mart_three_levels SET mandi_per_kg=10, wholesale_per_kg=14, shop_per_kg=20")
-    assert "| onion | 60% | 60% | none |" in report.stage2(con)
+    text = report.stage2(con)
+    assert "| onion | 60% | 60% | none |" in text
+    assert "| onion | 60% | 60% | 0 of 1 |" in text
+
+
+def test_report_shows_when_the_wholesale_split_depends_on_odd_months(con):
+    # In one month the mandi price is above the wholesale price, which cannot be a normal step.
+    con.execute("UPDATE mart_three_levels SET mandi_per_kg=10, wholesale_per_kg=16, shop_per_kg=20")
+    con.execute("""
+        UPDATE mart_three_levels SET mandi_per_kg = 18
+        WHERE month_key = (SELECT min(month_key) FROM mart_three_levels)
+    """)
+    assert "| onion | 40% | " in report.stage2(con)
 
 
 def test_report_counts_the_cities_that_share_the_season(con):

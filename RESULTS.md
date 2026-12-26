@@ -31,6 +31,14 @@ Produced by `uv run python -m mandiwatch.build`.
 | wholesale | missing_price | 17,057 | 1.86% |
 | wholesale | jump_over_10x | 8 | 0.00% |
 
+### Kinds rejected as another product
+
+Rupees per kg. `seeds/other_product.csv` lists them.
+
+| Mandi | Commodity | Rejected kind | Days with both kinds | Days it is dearer | Its typical price | Typical price of the rest | Year it is dearer least often |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Chala | onion | Onion | 2,273 | 95% | 51.2 | 25.0 | 74% in 2015 |
+
 ### Rows left out because they are outside the project's scope
 
 | Rows | Loaded | Used | Left out |
@@ -143,9 +151,10 @@ These notes describe the build of 26 Dec 2026. I read a sample of rejected rows 
   jump rule had missed them because each day was close to the day before. Before this rule, 205 of
   the 294 were kept, and 9 good Patti prices of 15 to 36 were rejected as jumps.
 - **Mandi, other product.** 2,330 onion rows at Chala, the mandi matched to Thiruvananthapuram. It
-  lists "Big" onions near 24 rupees and a second kind near 48, dearer on 91% of the days with both,
-  every year. It is probably shallots; the source does not say. Mixing them put the mandi price at
-  122% of the city's shop price. The rule is a list, `seeds/other_product.csv`, with one entry.
+  lists "Big" onions near 25 rupees and a second kind near 51, dearer on 95% of the days with both.
+  2015 is weaker, at 74%. It is probably shallots; the source does not say. Mixing them put the
+  mandi price at 122% of the city's shop price. The rule is a list, `seeds/other_product.csv`, with one entry.
+  Other mandis that mix varieties were not reviewed.
 - **Mandi, jumps over 10 times.** 46 rows. Many are unit mistakes in the other direction, such as
   gram at 488 in Amarawati when nearby days were 48.
 - **10 kept prices still jump over 10 times.** 7 are in two Jodhpur markets in 2015 and 3 are
@@ -217,6 +226,38 @@ The rupees between the wholesale and shop price, as a share of the rupees betwee
 | onion | 64% | 67% | 62% |
 | potato | 68% | 65% | 71% |
 
+The answer depends on the method and the state. In some state-months the mandi price is above the wholesale price, which pushes the share up.
+
+| Commodity | Only months with wholesale above the mandi | The middle state | States under half | State-months with the mandi above wholesale |
+| --- | --- | --- | --- | --- |
+| tomato | 48% | 63% | 7 of 18 | 29% |
+| onion | 49% | 61% | 6 of 18 | 26% |
+| potato | 55% | 68% | 5 of 19 | 26% |
+
+The share after wholesale, state by state. Over 100% means the mandi price is above the wholesale price.
+
+| State | Tomato | Onion | Potato |
+| --- | --- | --- | --- |
+| Chandigarh | 49% | 60% | 62% |
+| Delhi | 109% | 111% | 99% |
+| Goa | none | 46% | 51% |
+| Gujarat | 40% | 42% | 51% |
+| Haryana | 45% | 50% | 49% |
+| Himachal Pradesh | 57% | 61% | 68% |
+| Jharkhand | 844% | 289% | 653% |
+| Karnataka | 44% | 36% | 46% |
+| Kerala | 99% | 77% | 71% |
+| Madhya Pradesh | 37% | 36% | 43% |
+| Maharashtra | 87% | 89% | 89% |
+| Odisha | 129% | 140% | 302% |
+| Punjab | 61% | 62% | 64% |
+| Rajasthan | 75% | 88% | 80% |
+| Telangana | 40% | 32% | 32% |
+| Tripura | 667% | none | 343% |
+| Uttar Pradesh | 70% | 74% | 80% |
+| Uttarakhand | 35% | 47% | 42% |
+| West Bengal | 66% | 74% | 73% |
+
 ### Page 2: how many days shops take to follow
 
 The delay at which 14-day price changes match the shop's best. The range covers 90% of 1,000 resamples of the states. A score of 1 is a perfect match.
@@ -232,20 +273,30 @@ The delay at which 14-day price changes match the shop's best. The range covers 
 
 ### Page 2: what shops do after a big move at the mandi
 
-A big move is a mandi price 25% up, or 20% down, on 14 days earlier. Changes are medians, 42 days after the move is seen, against 14 days before it. The mandi price is lower than the shop price, so an equal change in rupees is a smaller percentage for the shop. The rupee columns are the fair measure of what is passed on.
+A big move is a mandi price 25% up, or 20% down, on 14 days earlier. Changes are medians, 42 days after the move is seen, against 14 days before it. The mandi price is lower than the shop price, so an equal change in rupees is a smaller percentage for the shop. The rupee columns are the fair measure of what is passed on. A move is used only if both prices are known on all 9 days that the chart shows.
 
-| Commodity | Move | Mandi change | Shop change | Passed on by day 42, in percent | In rupees: by day 14 | By day 28 | By day 42 | Moves |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tomato | rise | +67% | +13% | 20% | 12% | 49% | 42% | 216 |
-| tomato | fall | -42% | -15% | 35% | 21% | 53% | 55% | 245 |
-| onion | rise | +44% | +18% | 42% | 35% | 76% | 71% | 173 |
-| onion | fall | -29% | -9% | 30% | 17% | 44% | 50% | 143 |
-| potato | rise | +38% | +10% | 27% | 22% | 30% | 61% | 121 |
-| potato | fall | -27% | -9% | 34% | 11% | 48% | 54% | 106 |
+| Commodity | Move | Mandi change | Shop change | Passed on by day 42, in percent | In rupees: by day 14 | By day 28 | By day 42 | Moves used | Moves found |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tomato | rise | +67% | +13% | 20% | 12% | 49% | 42% | 216 | 503 |
+| tomato | fall | -42% | -15% | 35% | 21% | 53% | 55% | 245 | 533 |
+| onion | rise | +44% | +18% | 42% | 35% | 76% | 71% | 173 | 397 |
+| onion | fall | -29% | -9% | 30% | 17% | 44% | 50% | 143 | 346 |
+| potato | rise | +38% | +10% | 27% | 22% | 30% | 61% | 121 | 292 |
+| potato | fall | -27% | -9% | 34% | 11% | 48% | 54% | 106 | 274 |
+
+### Page 2: how often shops rise after a jump at the mandi
+
+How often the shop price rises over 5% within 4 weeks of a jump of 25% or more, and within any 4 weeks. This looks back at old prices. It is not a test on new ones.
+
+| Commodity | Jumps | Shop rose after a jump | Shop rose in any 4 weeks | Shop did not rise at all after a jump |
+| --- | --- | --- | --- | --- |
+| tomato | 321 | 64% | 46% | 26% |
+| onion | 259 | 72% | 39% | 18% |
+| potato | 199 | 59% | 38% | 28% |
 
 ### Page 2: Would other limits change the answer?
 
-Shares passed on are in rupees.
+Shares passed on are in rupees. The size of a move cannot change the days, so the days are tested by four settings: main, the two periods, and without suspect days.
 
 | Setting | Commodity | Days after mandi | Range | Days after wholesale | Rise passed on by day 42 | Fall passed on by day 42 | Rises | Falls |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -301,10 +352,11 @@ Cities below normal in the food's cheapest month, and above normal in its deares
 These notes describe the run of 26 Dec 2026.
 
 - **Steady: the mandi price of tomato, onion and potato is a little over half of the shop price.**
-  By year it is 51% to 59% for tomato, 53% to 65% for onion and 44% to 67% for potato. About
-  two-thirds of the gap comes after wholesale: 62% to 72% in both periods.
+  By year it is 51% to 59% for tomato, 53% to 65% for onion and 44% to 67% for potato.
+- **Not steady: how much of that gap comes after wholesale.** It is 64% to 68% with every month, but
+  48% to 55% with only the months where wholesale is above the mandi, and it differs widely by state.
 - **Steady: tomato, onion and potato have a season.** At least 51 of 54 cities agree on each month.
-- **Steady: shops follow the mandi by 10 to 14 days.** All six settings agree. Potato is the least
+- **Steady: shops follow the mandi by 10 to 14 days.** All four settings that can change it agree. Potato is the least
   certain, with a weak match (0.35) and a wide range in 2015 to 2018.
 - **Steady: government wholesale and shop prices move on the same day.** The same department
   reports both, so this may say more about reporting than about trade.

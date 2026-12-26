@@ -117,7 +117,11 @@ def test_no_home_folder_is_stored_in_git():
 
 def test_git_holds_every_table_the_model_reads_and_no_daily_prices():
     listed = subprocess.run(
-        ["git", "ls-files", "dashboard/data"], cwd=ROOT, capture_output=True, text=True, check=True
+        ["git", "ls-files", "dashboard/data/*.parquet"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     stored = {Path(name).stem for name in listed.stdout.splitlines()}
     model = {path.stem for path in (MODEL / "tables").glob("*.tmdl")}

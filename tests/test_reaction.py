@@ -122,7 +122,42 @@ def test_event_missing_an_offset_is_left_out(make_reaction):
     broken = rows(step(10, 14, 40), shop, skip=range(55, 72))
     whole = rows(step(10, 14, 40), shop, state=STATES[1])
     con = make_reaction([broken, whole])
-    assert con.sql("select distinct events from mart_reaction").fetchall() == [(1,)]
+    # One is used, and the table says that two were found.
+    used = con.sql("select distinct events, events_found from mart_reaction").fetchall()
+    assert used == [(1, 2)]
+
+
+def test_how_often_shops_rise_after_a_jump(make_reaction):
+    # In one state the shop follows the jump. In the other it never moves.
+    follows = rows(step(10, 14, 40), step(20, 24, 50))
+    stays = rows(step(10, 14, 40), [20] * 120, state=STATES[1])
+    con = make_reaction([follows, stays])
+    jumps, rose, not_risen, usual = con.sql(
+        "select jumps, rose_after_jump, not_risen_after_jump, rose_usually from mart_after_jump"
+    ).fetchall()[0]
+    assert (jumps, rose, not_risen) == (2, 0.5, 0.5)
+    # Any other four weeks mostly show no rise.
+    assert 0 < usual < rose
+
+
+def test_a_change_of_over_7_times_is_a_mistake_not_a_move(make_reaction):
+    con = make_reaction([rows(step(5, 40, 40), step(50, 60, 50))])
+    assert con.sql("select * from mart_reaction").fetchall() == []
+
+
+def test_suspect_days_can_be_left_out(make_reaction):
+    part = rows(step(10, 14, 40), step(20, 24, 50))
+    con = make_reaction([part])
+    assert len(con.sql("select * from mart_reaction").fetchall()) == 9
+    con.execute("DELETE FROM fct_day_check")
+    con.execute("""
+        INSERT INTO fct_day_check BY NAME
+        SELECT DISTINCT date_key, commodity_key, true AS is_suspect FROM fct_mandi_price_daily
+    """)
+    marts.reaction(con)
+    assert len(con.sql("select * from mart_reaction").fetchall()) == 9
+    marts.reaction(con, skip_suspect=True)
+    assert con.sql("select * from mart_reaction").fetchall() == []
 
 
 def test_settings_change_what_counts_as_an_event(make_reaction):
