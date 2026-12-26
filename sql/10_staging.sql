@@ -1,5 +1,6 @@
 -- One shape for every source: real dates, rupees per kg and shared keys.
--- Nothing is dropped except city rows outside the project's scope. Values that cannot be read
+-- Nothing is dropped except rows outside the project's scope: anything before 2015, and city
+-- rows that are not retail prices of our commodities. Values that cannot be read
 -- or matched become NULL, and 20_clean.sql rejects them with a reason.
 
 CREATE OR REPLACE VIEW stg_state_price AS
@@ -29,7 +30,9 @@ SELECT
         list_filter(string_split_regex(trim(r.market), '\s+'), lambda word: word <> 'APMC'), ' '
     ) AS base_name
 FROM raw_mandi_price AS r
-LEFT JOIN seed_gov_state AS s ON s.state = r.state;
+LEFT JOIN seed_gov_state AS s ON s.state = r.state
+-- An unreadable date stays in, so that it is rejected rather than lost.
+WHERE COALESCE(TRY_STRPTIME(r.date_text, '%d/%m/%Y') >= DATE '2015-01-01', true);
 
 CREATE OR REPLACE VIEW stg_market AS
 SELECT
@@ -51,9 +54,10 @@ SELECT
     r.base_name AS market,
     r.variety,
     r.grade,
-    TRY_CAST(r.min_text AS DOUBLE) / 100 AS min_per_kg,
+    -- A minimum or maximum of 0 means it was not recorded. The modal price beside it is good.
+    NULLIF(TRY_CAST(r.min_text AS DOUBLE), 0) / 100 AS min_per_kg,
     TRY_CAST(r.modal_text AS DOUBLE) / 100 AS modal_per_kg,
-    TRY_CAST(r.max_text AS DOUBLE) / 100 AS max_per_kg
+    NULLIF(TRY_CAST(r.max_text AS DOUBLE), 0) / 100 AS max_per_kg
 FROM stg_mandi_named AS r
 LEFT JOIN seed_commodity AS c ON c.gov_name = r.commodity
 LEFT JOIN stg_market AS m ON m.state_key = r.state_key AND m.market = r.base_name;

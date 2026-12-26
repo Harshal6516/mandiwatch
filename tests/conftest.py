@@ -99,3 +99,15 @@ def make_con(tmp_path):
         return con
 
     return make
+
+
+@pytest.fixture
+def make_clean(make_con):
+    """The same database, taken one step further through the cleaning rules."""
+
+    def make(**rows):
+        con = make_con(**rows)
+        load.run_sql(con, "20_clean.sql")
+        return con
+
+    return make

@@ -66,6 +66,12 @@ def test_na_price_is_null(make_con):
     ]
 
 
+def test_zero_min_and_max_are_missing_not_zero(make_con):
+    con = make_con(mandi=[mandi_row("01/02/2015", ("0", "0", "0"))])
+    rows = con.sql("select min_per_kg, modal_per_kg, max_per_kg from stg_mandi_price").fetchall()
+    assert rows == [(None, 0.0, None)]
+
+
 def test_staging_keeps_every_raw_row_with_a_unique_id(make_con):
     # An unknown state and a repeated row must neither disappear nor multiply.
     con = make_con(
@@ -202,3 +208,16 @@ def test_every_state_key_used_in_a_seed_is_in_the_state_list(make_con):
         """
     ).fetchall()
     assert missing == []
+
+
+def test_mandi_rows_before_2015_are_out_of_scope(make_con):
+    con = make_con(
+        mandi=[
+            mandi_row("31/12/2014", market="Old Market"),
+            mandi_row("01/01/2015"),
+            mandi_row("31/02/2015"),  # unreadable, so it stays and is rejected later
+        ]
+    )
+    rows = con.sql("select date_text from stg_mandi_price order by 1").fetchall()
+    assert rows == [("01/01/2015",), ("31/02/2015",)]
+    assert con.sql("select market from stg_market").fetchall() == [("Azadpur",)]
