@@ -1,5 +1,8 @@
 """Load the raw files into DuckDB unchanged. The SQL files do all the cleaning.
 
+The Kaggle files cover every mandi and commodity in India, so only the ones in seeds/mandi.csv are
+loaded from them.
+
 Every value is loaded as text, and each row gets a `raw_id` of `<file>#<row number>`, so any
 later row can be traced back to its file.
 """
@@ -38,6 +41,7 @@ SEEDS = [
     "gov_state",
     "city_district",
     "city_mandi",
+    "mandi",
     "harvest_month",
 ]
 MAX_JSON_BYTES = 128 * 1024 * 1024
@@ -55,7 +59,13 @@ def run_sql(con: duckdb.DuckDBPyConnection, filename: str) -> None:
 
 def load_raw(con: duckdb.DuckDBPyConnection, raw_dir: Path, seeds_dir: Path) -> None:
     """Create the raw_* tables from the files in the manifest, and the seed_* tables."""
-    state_files, mandi_files, city_files = _files(raw_dir)
+    files = _files(raw_dir)
+    run_sql(con, "05_names.sql")
+    for name in SEEDS:
+        con.execute(
+            f"CREATE OR REPLACE TABLE seed_{name} AS SELECT * FROM read_csv(?, header = true)",
+            [str(seeds_dir / f"{name}.csv")],
+        )
     con.execute(
         f"""
         CREATE OR REPLACE TABLE raw_state_price AS
@@ -70,26 +80,27 @@ def load_raw(con: duckdb.DuckDBPyConnection, raw_dir: Path, seeds_dir: Path) -> 
             r.state_name, r.state_code, r.commodity, r.price AS price_text
         FROM numbered
         """,
-        [state_files],
+        [files["idp"]],
     )
     con.execute(
-        f"""
+        """
         CREATE OR REPLACE TABLE raw_mandi_price AS
-        WITH pages AS (
-            SELECT parse_filename(filename) AS file, records
-            FROM read_json(?, columns = {{records: '{MANDI_RECORD}'}},
-                format = 'unstructured', filename = true, maximum_object_size = {MAX_JSON_BYTES})
-        ), numbered AS (
-            SELECT file, unnest(records) AS r, generate_subscripts(records, 1) AS n FROM pages
-        )
-        SELECT file || '#' || n AS raw_id, r.Arrival_Date AS date_text, r.State AS state,
-            r.District AS district, r.Market AS market, r.Commodity AS commodity,
-            r.Variety AS variety, r.Grade AS grade, r.Min_Price AS min_text,
-            r.Max_Price AS max_text, r.Modal_Price AS modal_text
-        FROM numbered
+        SELECT 'kaggle' AS origin, parse_filename(r.filename) || '#' || (r.file_row_number + 1)
+                AS raw_id,
+            r.Arrival_Date AS date_text, r.State AS state, r.District AS district,
+            r.Market AS market, r.Commodity AS commodity, r.Variety AS variety, r.Grade AS grade,
+            r.Min_Price::VARCHAR AS min_text, r.Max_Price::VARCHAR AS max_text,
+            r.Modal_Price::VARCHAR AS modal_text
+        FROM read_parquet(?, filename = true, file_row_number = true) AS r
+        JOIN seed_gov_state AS s ON s.state = r.State
+        JOIN seed_commodity AS c ON tidy_name(c.gov_name) = tidy_name(r.Commodity)
+        SEMI JOIN seed_mandi AS m ON m.state_key = s.state_key AND m.commodity = c.commodity
+            AND m.mandi = mandi_name(r.Market)
         """,
-        [mandi_files],
+        [files["kaggle"]],
     )
+    if files["govdata"]:
+        _add_own_mandi_download(con, files["govdata"])
     # DuckDB guesses this file's quoting wrongly, so it is given here.
     con.execute(
         """
@@ -99,17 +110,34 @@ def load_raw(con: duckdb.DuckDBPyConnection, raw_dir: Path, seeds_dir: Path) -> 
         FROM read_csv(?, header = true, all_varchar = true, delim = ',', quote = '"',
             escape = '"', filename = true)
         """,
-        [city_files],
+        [files["wfp"]],
     )
-    for name in SEEDS:
-        con.execute(
-            f"CREATE OR REPLACE TABLE seed_{name} AS SELECT * FROM read_csv(?, header = true)",
-            [str(seeds_dir / f"{name}.csv")],
-        )
     con.execute("CREATE OR REPLACE TABLE seed_festival (date DATE, year INTEGER, festival VARCHAR)")
     con.executemany(
         "INSERT INTO seed_festival VALUES (?, ?, ?)",
         [(day, day.year, name) for day, name in festivals(START_DATE.year, date.today().year)],
+    )
+
+
+def _add_own_mandi_download(con: duckdb.DuckDBPyConnection, files: list[str]) -> None:
+    con.execute(
+        f"""
+        INSERT INTO raw_mandi_price BY NAME
+        WITH pages AS (
+            SELECT parse_filename(filename) AS file, records
+            FROM read_json(?, columns = {{records: '{MANDI_RECORD}'}},
+                format = 'unstructured', filename = true, maximum_object_size = {MAX_JSON_BYTES})
+        ), numbered AS (
+            SELECT file, unnest(records) AS r, generate_subscripts(records, 1) AS n FROM pages
+        )
+        SELECT 'govdata' AS origin, file || '#' || n AS raw_id,
+            r.Arrival_Date AS date_text, r.State AS state,
+            r.District AS district, r.Market AS market, r.Commodity AS commodity,
+            r.Variety AS variety, r.Grade AS grade, r.Min_Price AS min_text,
+            r.Max_Price AS max_text, r.Modal_Price AS modal_text
+        FROM numbered
+        """,
+        [files],
     )
 
 
@@ -126,30 +154,27 @@ def festivals(first_year: int, last_year: int) -> list[tuple[date, str]]:
     )
 
 
-def _files(raw_dir: Path) -> tuple[list[str], list[str], list[str]]:
-    """The state, mandi and city files listed in the manifest."""
+def _files(raw_dir: Path) -> dict[str, list[str]]:
+    """The files to load for each source in the manifest."""
     latest = {}
     with (raw_dir / "manifest.jsonl").open(encoding="utf-8") as manifest:
         for line in manifest:
             entry = json.loads(line)
             latest[entry["path"]] = entry
-    state, mandi, city = [], [], []
+    files: dict[str, list[str]] = {"idp": [], "kaggle": [], "wfp": [], "govdata": []}
     for path, entry in sorted(latest.items()):
-        if entry["source"] == "idp":
-            group = state
-        elif entry["source"] == "wfp":
-            group = city
-        elif entry["source"] == "govdata" and _is_market_page(entry["params"]):
-            group = mandi
-        else:
+        if entry["source"] not in files:
+            continue
+        if entry["source"] == "govdata" and not _is_market_page(entry["params"]):
             continue
         if not (raw_dir / path).exists():
             raise FileNotFoundError(f"{path} is in the manifest but missing. Download it again.")
-        group.append(str(raw_dir / path))
-    for name, group in (("idp", state), ("govdata", mandi), ("wfp", city)):
-        if not group:
-            raise FileNotFoundError(f"No {name} files in {raw_dir}. Run its download first.")
-    return state, mandi, city
+        files[entry["source"]].append(str(raw_dir / path))
+    for source, paths in files.items():
+        # Our own mandi download needs an API key and only fills gaps, so it is optional.
+        if not paths and source != "govdata":
+            raise FileNotFoundError(f"No {source} files in {raw_dir}. Run its download first.")
+    return files
 
 
 def _is_market_page(params: dict) -> bool:

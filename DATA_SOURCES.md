@@ -103,22 +103,36 @@ Attribution.
 
 Festival dates come from the Python `holidays` package. 13 festivals are kept.
 
-## Kaggle copy of the data.gov.in data, tested 26 Dec 2026: passed for 2016 and 2023
+## Kaggle copy of the data.gov.in data: the main mandi source, downloaded 26 Dec 2026
 
-`khandelwalmanas/daily-commodity-prices-india`, version 134, files last changed 23 Apr 2026.
-Government Open Data License - India. Yearly Parquet files; 2015 to 2026 is about 439 MB. No
-sign-in was needed. It covers every mandi. Only 2016 (32,009,859 bytes) and 2023 (38,856,693 bytes)
-have been downloaded and compared with our own download, for our 10 commodities:
+`uv run python -m mandiwatch.kaggle`. `khandelwalmanas/daily-commodity-prices-india`, version 134,
+files last changed 23 Apr 2026. Government Open Data License - India. 12 yearly Parquet files for
+2015 to 2026, about 439 MB, no sign-in. They cover every mandi in India; only the 564 mandi and
+commodity pairs in `seeds/mandi.csv` are loaded. Those were chosen from our own download by the
+rules in `mandiwatch/mandi.py`.
+
+Compared with our own download for our 10 commodities, 2015 to 2023 together:
 
 | Compared with | Our rows | Kaggle rows | Ours missing there | Extra there |
 |---|---|---|---|---|
-| Mandis whose download fitted on one page | 157,204 | 157,204 | 0 | 0 |
-| Every mandi in India on 8 sample dates | 18,316 | 18,316 | 0 | 0 |
-| Mandis hit by the paging fault | 102,688 | 109,861 | 0 | 7,173 |
+| Mandis whose download fitted on one page | 700,819 | 700,819 | 0 | 0 |
+| Every mandi in India on the sample dates | 86,646 | 86,646 | 0 | 0 |
+| Mandis hit by the paging fault | 464,259 | 496,309 | 0 | 32,050 |
 
-So it is complete where we can check it, and it holds rows the paging fault made us miss. The
-only difference is spacing: "Kanpur(Grain)" is "Kanpur (Grain)" there, also in varieties and
-in the name of gram. Rows were matched after making that spacing the same.
+Each year on its own also has 0 missing. From 2024:
+
+- **January 2024 to August 2025:** no mandi-day we have is absent there. Some rows, 825 of them
+  in 2024, carry a different price for the same day, mandi, variety and grade. Kaggle's is used.
+- **From September 2025 it has gaps.** November 2025 has only 8 days. It ends on 20 April 2026
+  for our commodities.
+
+So our own download fills only the days Kaggle lacks for a mandi and commodity: 81,509 rows, all
+from September 2025 on. Those rows still have the paging fault described above, so **mandi prices
+from September 2025 are incomplete**. The fill is optional: without it the build still works and
+ends in April 2026. Tur, moong, urad and masoor end in April 2026 either way.
+
+Spacing differs between the two: "Kanpur(Grain)" is "Kanpur (Grain)" there. `sql/05_names.sql`
+makes them the same.
 
 ## Backups, not downloaded or tested
 

@@ -1,0 +1,565 @@
+commodity,state_key,mandi
+tomato,2,Mandi (Mandi)
+tomato,2,Shimla
+tomato,3,Amritsar (Amritsar Mewa Mandi)
+tomato,3,Bathinda
+tomato,3,Dasuya
+tomato,3,Kharar
+tomato,3,Malerkotla
+tomato,3,Patti
+tomato,3,Raman
+tomato,3,Sahnewal
+tomato,4,Chandigarh (Grain/Fruit)
+tomato,5,Dehradoon
+tomato,6,Barwala
+tomato,6,Barwala (Hisar)
+tomato,6,Gharaunda
+tomato,6,Gurgaon
+tomato,7,Azadpur
+tomato,7,Keshopur
+tomato,7,Shahdara
+tomato,8,Ajmer (F&V)
+tomato,8,Alwar (F&V)
+tomato,8,Chomu (F&V)
+tomato,8,Jalore
+tomato,8,Jodhpur (F&V) (Paota)
+tomato,8,Kota (F&V)
+tomato,8,Udaipur (F&V)
+tomato,9,Agra
+tomato,9,Barabanki
+tomato,9,Etah
+tomato,9,Faizabad
+tomato,9,Kanpur (Grain)
+tomato,9,Lucknow
+tomato,9,Pilibhit
+tomato,9,Pratapgarh
+tomato,9,Varanasi (F&V)
+tomato,16,Champaknagar
+tomato,19,Asansol
+tomato,19,Durgapur
+tomato,19,Ramkrishanpur (Howrah)
+tomato,19,Sealdah Koley Market
+tomato,19,Siliguri
+tomato,19,Uluberia
+tomato,20,Khunti
+tomato,21,Balugaon
+tomato,21,Kendupatna
+tomato,23,Bhopal (F&V)
+tomato,23,Dewas (F&V)
+tomato,23,Dhamnod
+tomato,23,Indore (F&V)
+tomato,23,Jabalpur (F&V)
+tomato,23,Lashkar (F&V)
+tomato,23,Sanwer
+tomato,24,Ahmedabad
+tomato,24,"Anand (Veg,Yard,Anand)"
+tomato,24,Ankleshwar
+tomato,24,Dahod (Veg. Market)
+tomato,24,Padra
+tomato,24,Rajkot (Veg.Sub Yard)
+tomato,24,Vadhvan
+tomato,27,Chattrapati Sambhajinagar
+tomato,27,Kalmeshwar
+tomato,27,Kamthi
+tomato,27,Mangal Wedha
+tomato,27,Nagpur
+tomato,27,Pune (Pimpri)
+tomato,29,"Binny Mill (F&V), Bangalore"
+tomato,29,Chintamani
+tomato,29,Kolar
+tomato,29,Mulabagilu
+tomato,29,Ramanagara
+tomato,29,Srinivasapur
+tomato,32,Chala
+tomato,32,Palayam
+tomato,32,Perumbavoor
+tomato,36,Bowenpally
+tomato,36,Chevella
+tomato,36,Gudimalkapur
+tomato,36,Ibrahimputnam
+tomato,36,L B Nagar
+onion,2,Mandi (Mandi)
+onion,3,Amritsar (Amritsar Mewa Mandi)
+onion,3,Bathinda
+onion,3,Dasuya
+onion,3,Dhuri
+onion,3,Kharar
+onion,3,Malerkotla
+onion,3,Raman
+onion,3,Samrala
+onion,4,Chandigarh (Grain/Fruit)
+onion,5,Dehradoon
+onion,6,Asandh
+onion,6,Barwala (Hisar)
+onion,6,Gurgaon
+onion,6,"New Grain Market , Panchkula"
+onion,7,Azadpur
+onion,7,Keshopur
+onion,7,Shahdara
+onion,8,Ajmer (F&V)
+onion,8,Alwar (F&V)
+onion,8,Chittorgarh
+onion,8,Chomu (F&V)
+onion,8,Jaipur (F&V)
+onion,8,Jodhpur (F&V)
+onion,8,Kota (F&V)
+onion,8,Udaipur (F&V)
+onion,9,Agra
+onion,9,Aligarh
+onion,9,Kanpur (Grain)
+onion,9,Lucknow
+onion,9,Muzzafarnagar
+onion,9,Pilibhit
+onion,9,Pratapgarh
+onion,9,Sultanpur
+onion,9,Varanasi (F&V)
+onion,19,Bara Bazar (Posta Bazar)
+onion,19,Bishnupur (Bankura)
+onion,19,Jangipur
+onion,19,Ramkrishanpur (Howrah)
+onion,19,Sheoraphuly
+onion,19,Siliguri
+onion,19,Uluberia
+onion,20,Khunti
+onion,21,Balugaon
+onion,21,Kendupatna
+onion,23,Bhopal (F&V)
+onion,23,Dewas (F&V)
+onion,23,Dhamnod
+onion,23,Indore (F&V)
+onion,23,Jabalpur (F&V)
+onion,23,Lashkar (F&V)
+onion,23,Sanwer
+onion,23,Shajapur (F&V)
+onion,24,Ahmedabad (Chimanbhai Patal Market Vasana)
+onion,24,"Anand (Veg,Yard,Anand)"
+onion,24,Bharuch
+onion,24,Dahod (Veg. Market)
+onion,24,Padra
+onion,24,Rajkot (Veg.Sub Yard)
+onion,24,Vadodara (Sayajipura)
+onion,27,Chattrapati Sambhajinagar
+onion,27,Kalyan
+onion,27,Kolhapur
+onion,27,Lasalgaon
+onion,27,Nagpur
+onion,27,Pune
+onion,27,Pune (Pimpri)
+onion,27,Vashi New Mumbai
+onion,29,Bangalore
+onion,29,Belgaum
+onion,29,Davangere
+onion,29,Hubli (Amaragol)
+onion,29,Raichur
+onion,30,Mapusa
+onion,32,Chala
+onion,32,Palayam
+onion,32,Perumbavoor
+onion,36,Bowenpally
+onion,36,Gudimalkapur
+onion,36,Kukatpally (Rythu Bazar)
+onion,36,Mahboob Manison
+onion,36,Sadasivpet
+potato,2,Mandi (Mandi)
+potato,2,Shimla
+potato,3,Amritsar (Amritsar Mewa Mandi)
+potato,3,Bathinda
+potato,3,Dasuya
+potato,3,Kharar
+potato,3,Lalru
+potato,3,Raman
+potato,3,Rayya
+potato,3,Sahnewal
+potato,4,Chandigarh (Grain/Fruit)
+potato,5,Dehradoon
+potato,6,Barwala
+potato,6,Barwala (Hisar)
+potato,6,Gharaunda
+potato,6,Gurgaon
+potato,7,Azadpur
+potato,7,Keshopur
+potato,7,Shahdara
+potato,8,Ajmer (F&V)
+potato,8,Alwar (F&V)
+potato,8,Chomu (F&V)
+potato,8,Jalore
+potato,8,Jodhpur (F&V)
+potato,8,Kota (F&V)
+potato,8,Udaipur (F&V)
+potato,9,Agra
+potato,9,Barabanki
+potato,9,Faizabad
+potato,9,Kanpur (Grain)
+potato,9,Lucknow
+potato,9,Pilibhit
+potato,9,Pratapgarh
+potato,9,Sambhal
+potato,9,Varanasi (F&V)
+potato,16,Champaknagar
+potato,19,Bara Bazar (Posta Bazar)
+potato,19,Bishnupur (Bankura)
+potato,19,Champadanga
+potato,19,Kalipur
+potato,19,Khatra
+potato,19,Sheoraphuly
+potato,19,Siliguri
+potato,20,Khunti
+potato,21,Balugaon
+potato,21,Banki
+potato,23,Bhopal (F&V)
+potato,23,Dewas (F&V)
+potato,23,Dhamnod
+potato,23,Indore (F&V)
+potato,23,Jabalpur (F&V)
+potato,23,Lashkar (F&V)
+potato,23,Sanwer
+potato,24,Ahmedabad (Chimanbhai Patal Market Vasana)
+potato,24,"Anand (Veg,Yard,Anand)"
+potato,24,Bharuch
+potato,24,Dahod (Veg. Market)
+potato,24,Padra
+potato,24,Rajkot (Veg.Sub Yard)
+potato,24,Vadhvan
+potato,27,Chattrapati Sambhajinagar
+potato,27,Kamthi
+potato,27,Nagpur
+potato,27,Pune
+potato,27,Shrirampur
+potato,27,Solapur
+potato,27,Vashi New Mumbai
+potato,29,Bangalore
+potato,29,Belgaum
+potato,29,Chickkaballapura
+potato,29,Chikkamagalore
+potato,29,Hubli (Amaragol)
+potato,30,Mapusa
+potato,32,Chala
+potato,32,Palayam
+potato,32,Perumbavoor
+potato,36,Bowenpally
+potato,36,Gudimalkapur
+potato,36,Kukatpally (Rythu Bazar)
+potato,36,L B Nagar
+potato,36,Mahboob Manison
+rice,3,Khem karan
+rice,3,Khemkaran (Amarkot)
+rice,7,Najafgarh
+rice,9,Agra
+rice,9,Aligarh
+rice,9,Ballia
+rice,9,Faizabad
+rice,9,Kanpur (Grain)
+rice,9,Lucknow
+rice,9,Pratapgarh
+rice,9,Saharanpur
+rice,9,Varanasi
+rice,16,Champaknagar
+rice,18,P.O. Uparhali Guwahati
+rice,19,Bishnupur (Bankura)
+rice,19,Champadanga
+rice,19,Kalipur
+rice,19,Sealdah Koley Market
+rice,19,Sheoraphuly
+rice,19,Siliguri
+rice,19,Uluberia
+rice,20,Khunti
+rice,24,Dahod
+rice,24,Jambusar
+rice,24,Jambusar (Kaavi)
+rice,24,Savli
+rice,24,Vadodara
+rice,27,Alibagh
+rice,27,Karjat
+rice,27,Murud
+rice,27,Palghar
+rice,27,Solapur
+rice,28,Divi
+rice,29,Bangalore
+rice,29,Bangarpet
+rice,29,Bidar
+rice,29,Chintamani
+rice,29,Shimoga
+rice,32,Ernakulam
+rice,33,Boothapadi
+rice,36,Kallur
+wheat,3,Abohar
+wheat,3,Bariwala
+wheat,3,Boha
+wheat,3,Dasuya
+wheat,3,Sadiq
+wheat,7,Najafgarh
+wheat,7,Narela
+wheat,8,Alwar
+wheat,8,Begu
+wheat,8,Chaksu
+wheat,8,Gangapur City
+wheat,8,Kota
+wheat,8,Mandawari
+wheat,8,Sriganganagar (Grain)
+wheat,9,Agra
+wheat,9,Aligarh
+wheat,9,Ballia
+wheat,9,Dadri
+wheat,9,Etah
+wheat,9,Kanpur (Grain)
+wheat,9,Lucknow
+wheat,9,Pratapgarh
+wheat,9,Varanasi
+wheat,19,Asansol
+wheat,19,Bishnupur (Bankura)
+wheat,19,Durgapur
+wheat,19,Khatra
+wheat,19,Sainthia
+wheat,23,Badamalhera
+wheat,23,Bhikangaon
+wheat,23,Bhopal
+wheat,23,Indore
+wheat,23,Jabalpur
+wheat,23,Kalapipal
+wheat,23,Lashkar
+wheat,23,Maksudangarh
+wheat,23,Petlawad
+wheat,24,Amreli
+wheat,24,Dahod
+wheat,24,Dehgam
+wheat,24,Dehgam (Rekhiyal)
+wheat,24,Jambusar
+wheat,24,Rajkot
+wheat,27,Amarawati
+wheat,27,Mumbai
+wheat,27,Nagpur
+wheat,27,Paithan
+wheat,27,Sillod
+wheat,27,Solapur
+wheat,27,Ulhasnagar
+wheat,29,Bangalore
+wheat,29,Basava Kalayana
+wheat,29,Bidar
+wheat,29,Gadag
+wheat,29,Hubli (Amaragol)
+wheat,29,Shimoga
+wheat,36,Boath
+wheat,36,Sadasivpet
+wheat,36,Zaheerabad
+tur,3,Abohar
+tur,3,Chogawan
+tur,3,Dhuri
+tur,3,Goraya
+tur,7,Najafgarh
+tur,7,Narela
+tur,8,Alwar
+tur,8,Khairthal
+tur,8,Kota
+tur,8,Lalsot
+tur,8,Pratapgarh
+tur,9,Aligarh
+tur,9,Auraiya
+tur,9,Choubepur
+tur,9,Kanpur (Grain)
+tur,9,Meerut
+tur,19,Asansol
+tur,19,Chakdah
+tur,19,Gajol
+tur,19,Medinipur (West)
+tur,19,Siliguri
+tur,23,Berasia
+tur,23,Bhikangaon
+tur,23,Burhanpur
+tur,23,Gadarwada
+tur,23,Jabalpur
+tur,24,Amreli
+tur,24,Dahod
+tur,24,Jambusar
+tur,24,Jambusar (Kaavi)
+tur,24,Rajkot
+tur,27,Amarawati
+tur,27,Hinganghat
+tur,27,Karanja
+tur,27,Katol
+tur,27,Khamgaon
+tur,29,Basava Kalayana
+tur,29,Bidar
+tur,29,Kalburgi
+tur,29,Raichur
+tur,29,Yadgir
+tur,33,Anthiyur
+tur,33,Thiryagadurgam
+tur,36,Aler
+tur,36,Asifabad
+tur,36,Suryapeta
+tur,36,Tanduru
+tur,36,Warangal
+moong,3,Budalada
+moong,3,Dhuri
+moong,3,Goraya
+moong,3,Moonak
+moong,3,Noor Mehal
+moong,8,Anupgarh
+moong,8,Bhagat Ki Kothi
+moong,8,Degana
+moong,8,Gharsana
+moong,8,Sriganganagar (Grain)
+moong,9,Aligarh
+moong,9,Haathras
+moong,9,Kanpur (Grain)
+moong,9,Meerut
+moong,9,Muradabad
+moong,19,Asansol
+moong,19,English Bazar
+moong,19,Ramkrishanpur (Howrah)
+moong,19,Siliguri
+moong,23,Harda
+moong,23,Jabalpur
+moong,23,Khirakiya
+moong,23,Pipariya
+moong,23,Timarni
+moong,24,Gondal
+moong,24,Junagadh
+moong,24,Mahuva (Station Road)
+moong,24,Porbandar
+moong,24,Rajkot
+moong,27,Amarawati
+moong,27,Dhule
+moong,27,Khamgaon
+moong,27,Pune
+moong,27,Shegaon
+moong,29,Bangalore
+moong,29,Gadag
+moong,29,Hubli (Amaragol)
+moong,29,Kalburgi
+moong,29,Shimoga
+moong,33,Kovilpatti
+moong,33,Thirukovilur
+moong,33,Tindivanam
+moong,33,Vikkiravandi
+moong,33,Villupuram
+moong,36,Kesamudram
+moong,36,Khammam
+moong,36,Narayanpet
+moong,36,Suryapeta
+moong,36,Warangal
+urad,3,Budalada
+urad,3,Dhuri
+urad,3,Goraya
+urad,3,Moonak
+urad,3,Sardulgarh
+urad,8,Baran
+urad,8,Kekri
+urad,8,Kota
+urad,8,Ramganjmandi
+urad,8,Sawai Madhopur
+urad,9,Ghaziabad
+urad,9,Lalitpur
+urad,9,Meerut
+urad,9,Muradabad
+urad,9,Sultanpur
+urad,19,Asansol
+urad,19,English Bazar
+urad,19,Medinipur (West)
+urad,19,Samsi
+urad,19,Siliguri
+urad,23,Alirajpur
+urad,23,Guna
+urad,23,Jabalpur
+urad,23,Sagar
+urad,23,Tikamgarh
+urad,24,Amreli
+urad,24,Dahod
+urad,24,Gondal
+urad,24,Jasdan
+urad,24,Rajkot
+urad,27,Akola
+urad,27,Amarawati
+urad,27,Khamgaon
+urad,27,Pune
+urad,27,Shegaon
+urad,29,Bangalore
+urad,29,Basava Kalayana
+urad,29,Gadag
+urad,29,Hubli (Amaragol)
+urad,29,Kalburgi
+urad,33,Kallakurichi
+urad,33,Thirukovilur
+urad,33,Tindivanam
+urad,33,Vikkiravandi
+urad,33,Villupuram
+urad,36,Sadasivpet
+urad,36,Suryapeta
+urad,36,Tanduru
+urad,36,Warangal
+urad,36,Zaheerabad
+masoor,3,Dhuri
+masoor,3,Goraya
+masoor,3,Muktsar
+masoor,3,Noor Mehal
+masoor,3,Sardulgarh
+masoor,8,Bundi
+masoor,8,Deoli
+masoor,8,Jhalarapatan
+masoor,8,Kota
+masoor,8,Pratapgarh
+masoor,9,Aligarh
+masoor,9,Atarra
+masoor,9,Faizabad
+masoor,9,Lakhimpur
+masoor,9,Saharanpur
+masoor,19,Asansol
+masoor,19,Balarampur
+masoor,19,Durgapur
+masoor,19,English Bazar
+masoor,19,Medinipur (West)
+masoor,23,Bina
+masoor,23,Ganjbasoda
+masoor,23,Jabalpur
+masoor,23,Kalapipal
+masoor,23,Nalkehda
+masoor,27,Kolhapur (Laxmipuri)
+masoor,27,Mumbai
+masoor,27,Pune
+masoor,27,Sangli
+masoor,27,Tumsar
+gram,3,Jalandhar City (Faintan Ganj)
+gram,3,Muktsar
+gram,7,Najafgarh
+gram,7,Narela
+gram,8,Alwar
+gram,8,Bhagat Ki Kothi
+gram,8,Gangapur City
+gram,8,Kawai Salpura (Atru)
+gram,8,Sriganganagar (Grain)
+gram,9,Aligarh
+gram,9,Ballia
+gram,9,Fatehpur
+gram,9,Ghaziabad
+gram,9,Pratapgarh
+gram,19,Chakdah
+gram,19,Medinipur (West)
+gram,19,Ramkrishanpur (Howrah)
+gram,19,Siliguri
+gram,23,Bhopal
+gram,23,Bina
+gram,23,Jabalpur
+gram,23,Kalapipal
+gram,23,Nalkehda
+gram,24,Amreli
+gram,24,Dahod
+gram,24,Mangrol
+gram,24,Rajkot
+gram,24,Savarkundla
+gram,27,Amarawati
+gram,27,Hinganghat
+gram,27,Khamgaon
+gram,27,Lasur Station
+gram,27,Shrirampur
+gram,29,Bangalore
+gram,29,Bijapur
+gram,29,Gadag
+gram,29,Hubli (Amaragol)
+gram,29,Kalburgi
+gram,33,Pethappampatti
+gram,33,Udumalpet
+gram,36,Bhainsa
+gram,36,Narayanpet
+gram,36,Sadasivpet
+gram,36,Tanduru
+gram,36,Zaheerabad

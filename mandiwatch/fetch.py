@@ -83,6 +83,18 @@ class Fetcher:
             self._save(source, path, request, content)
         return self.raw_dir / path
 
+    def get_parquet(self, source: str, name: str, url: str, *, params: dict) -> Path:
+        """Download a Parquet file if needed and return its path."""
+        path = f"{source}/{name}.parquet"
+        request = {"method": "GET", "url": url, "params": params, "body": None}
+        if self._saved(path, request) is None:
+            content = self._request(request)
+            # The format starts and ends with these letters, so a web page or a cut-off file fails.
+            if not (content.startswith(b"PAR1") and content.endswith(b"PAR1")):
+                raise ValueError(f"{url} did not return a complete Parquet file")
+            self._save(source, path, request, content)
+        return self.raw_dir / path
+
     def _saved(self, path: str, request: dict) -> bytes | None:
         entry = self._manifest.get(path)
         file = self.raw_dir / path

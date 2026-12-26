@@ -103,7 +103,7 @@ def test_market_spellings_share_one_key(make_con):
     names = ["Pune", "Pune APMC", "APMC Pune ", "Pune(Pimpri)"]
     con = make_con(mandi=[mandi_row("01/02/2015", market=n, State="Maharashtra") for n in names])
     rows = con.sql("select market, count(*) from stg_mandi_price group by 1 order by 1").fetchall()
-    assert rows == [("Pune", 3), ("Pune(Pimpri)", 1)]
+    assert rows == [("Pune", 3), ("Pune (Pimpri)", 1)]
     assert con.sql("select count(distinct market_key) from stg_mandi_price").fetchall() == [(2,)]
 
 

@@ -39,6 +39,11 @@ def mandi_row(date, prices=("1000", "1500", "1250"), market="Azadpur", **changes
     } | changes
 
 
+def kaggle_row(date, prices=(1000.0, 1500.0, 1250.0), market="Azadpur", **changes):
+    """The Kaggle copy has ISO dates and numbers."""
+    return mandi_row(date, prices, market, **changes)
+
+
 def city_row(date="2015-02-15", price="40", **changes):
     return {
         "date": date,
@@ -56,7 +61,7 @@ def city_row(date="2015-02-15", price="40", **changes):
     } | changes
 
 
-def write_raw(raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=()):
+def write_raw(raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=(), kaggle=()):
     """Write raw files and a manifest shaped like the real downloads."""
     entries = []
 
@@ -77,6 +82,20 @@ def write_raw(raw_dir, retail=(), wholesale=(), mandi=(), city=(), samples=()):
     save_page("page_a.json", mandi, {"filters[Market]": "Azadpur"})
     # All-India samples used to choose markets; loading them would repeat rows.
     save_page("page_b.json", samples, {"filters[Arrival_Date]": "15/02/2015"})
+    (raw_dir / "kaggle").mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+    con.execute(
+        """
+        CREATE TABLE prices (Arrival_Date VARCHAR, State VARCHAR, District VARCHAR,
+            Market VARCHAR, Commodity VARCHAR, Variety VARCHAR, Grade VARCHAR,
+            Min_Price DOUBLE, Max_Price DOUBLE, Modal_Price DOUBLE)
+        """
+    )
+    for row in kaggle:
+        con.execute(f"INSERT INTO prices VALUES ({', '.join('?' * 10)})", list(row.values()))
+    con.execute(f"COPY prices TO '{(raw_dir / 'kaggle' / '2015.parquet').as_posix()}'")
+    con.close()
+    entries.append({"source": "kaggle", "path": "kaggle/2015.parquet", "params": None})
     (raw_dir / "wfp").mkdir(parents=True, exist_ok=True)
     with (raw_dir / "wfp" / "food_prices_ind.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, CITY_COLUMNS, restval="", lineterminator="\n")

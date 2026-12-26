@@ -107,7 +107,7 @@ FROM seed_city_mandi AS c
 JOIN seed_city_district AS d ON d.city = c.city
 JOIN seed_commodity AS k ON k.gov_name = c.commodity
 JOIN seed_gov_state AS s ON s.state = c.state
-JOIN stg_market AS m ON m.state_key = s.state_key AND m.market = c.mandi
+JOIN stg_market AS m ON m.state_key = s.state_key AND m.market = mandi_name(c.mandi)
 WHERE d.market_id IN (SELECT city_key FROM dim_city)
     AND m.market_key IN (SELECT market_key FROM dim_market);
 ALTER TABLE map_city_market ADD PRIMARY KEY (city_key, commodity_key);
