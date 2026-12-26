@@ -137,5 +137,6 @@ I read a sample of rejected rows for each reason (`rejected_rows` joined to the 
 - **Mandi, jumps over 10 times.** Many are plain unit mistakes, such as onion at 0.12 rupees per kg
   in Kalyan when nearby days were 26. Some are good prices that follow a run of mistakes, such as
   tomato at 35 in Patti.
-- **22 kept prices still jump over 10 times.** 12 are tomato in Patti, where unit mistakes last for
-  days. The rule accepts a new level once it lasts, so it cannot tell these from a real change.
+- **22 kept prices still jump over 10 times.** 8 are tomato in Patti, where unit mistakes last for
+  days: 200 kept Patti prices are under half a rupee per kg. The rule accepts a new level once it
+  lasts, so it cannot tell these from a real change.
