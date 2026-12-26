@@ -147,3 +147,10 @@ def test_download_cities_adds_lasalgaon_for_onion():
     client = FakeClient(delhi("Azadpur", 1) + [lasalgaon])
     assert mandi.download_cities(client, ["Onion"], [DELHI], date(2015, 3, 1)) == []
     assert {f["Market"] for f, _, _ in client.calls if "Market" in f} == {"Lasalgaon"}
+
+
+def test_a_sampled_market_with_no_rows_raises():
+    samples = [row("Lasalgaon", "15/02/2015")]
+    place = (samples[0]["State"], samples[0]["Commodity"])
+    with pytest.raises(ValueError, match="Lasalgaon"):
+        mandi.download_market(FakeClient([]), samples, *place, "Lasalgaon")

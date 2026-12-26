@@ -135,10 +135,14 @@ def download_market(
         if (record["State"], record["Commodity"]) == (state, commodity)
         and base_name(record["Market"]) == name
     }
-    return sum(
-        len(all_rows(client, {"State": state, "Commodity": commodity, "Market": spelling}))
-        for spelling in sorted(spellings)
-    )
+    total = 0
+    for spelling in sorted(spellings):
+        filters = {"State": state, "Commodity": commodity, "Market": spelling}
+        rows = len(all_rows(client, filters))
+        if rows == 0:
+            raise ValueError(f"{filters}: 0 rows, but the samples have some")
+        total += rows
+    return total
 
 
 def download(

@@ -55,3 +55,28 @@ def test_error_answer_raises_and_is_not_saved(tmp_path):
 def test_missing_key_message(tmp_path):
     with pytest.raises(ValueError, match="DATA_GOV_API_KEY"):
         GovDataClient(Fetcher(httpx.Client(), tmp_path), "")
+
+
+def outage_client(tmp_path, known_total):
+    """Every filter matches 0 rows; the known query answers `known_total`."""
+
+    def handler(request):
+        known = request.url.params.get("filters[Arrival_Date]") == "15/02/2015"
+        total = known_total if known else 0
+        return httpx.Response(200, json={"status": "ok", "total": total, "records": []})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return GovDataClient(Fetcher(client, tmp_path, min_interval_s=0), "abc123")
+
+
+def test_empty_answer_during_an_outage_raises_and_is_not_saved(tmp_path):
+    gov = outage_client(tmp_path, known_total=0)
+    with pytest.raises(ValueError, match="outage"):
+        gov.page({"Commodity": "Rice"}, limit=10)
+    assert not list(tmp_path.rglob("*.json"))
+
+
+def test_empty_answer_is_accepted_when_the_known_query_works(tmp_path):
+    gov = outage_client(tmp_path, known_total=500)
+    assert gov.page({"Commodity": "Rice"}, limit=10).total == 0
+    assert len(list(tmp_path.rglob("*.json"))) == 1  # the known query itself is never saved

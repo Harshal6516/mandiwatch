@@ -49,22 +49,25 @@ class Fetcher:
         headers: dict | None = None,
         secret_params: dict | None = None,
         check: Callable[[dict], None] | None = None,
+        save: bool = True,
     ) -> dict:
         """Return the JSON at `url`, from disk if this exact request was saved before.
 
         `secret_params` are sent but never recorded or shown in errors. `check` may raise to
-        refuse an answer, which is then not saved.
+        refuse an answer, which is then not saved. With `save=False` the request is always sent
+        and nothing is read from or written to disk.
         """
         path = f"{source}/{name}.json"
         request = {"method": method, "url": url, "params": params, "body": body}
-        saved = self._saved(path, request)
+        saved = self._saved(path, request) if save else None
         if saved is not None:
             return json.loads(saved)
         content = self._request(request, headers, secret_params)
         data = json.loads(content)
         if check is not None:
             check(data)
-        self._save(source, path, request, content)
+        if save:
+            self._save(source, path, request, content)
         return data
 
     def get_csv(self, source: str, name: str, url: str, *, required_columns: list[str]) -> Path:
