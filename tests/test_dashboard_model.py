@@ -1,5 +1,6 @@
 """The Power BI model must match the tables it reads, or the report breaks when it refreshes."""
 
+import json
 import re
 
 import pytest
@@ -62,3 +63,29 @@ def test_filters_flow_one_way():
 @pytest.mark.parametrize("name", ["localSettings.json", "cache.abf"])
 def test_private_power_bi_files_are_ignored(name):
     assert f"**/.pbi/{name}" in read(ROOT / ".gitignore").splitlines()
+
+
+def test_charts_use_real_fields():
+    measures = {
+        (path.stem, name)
+        for path in (MODEL / "tables").glob("*.tmdl")
+        for name in re.findall(r"\n\tmeasure '([^']+)'", read(path))
+    }
+    fields = set()
+
+    def collect(node):
+        if isinstance(node, dict):
+            for kind in ("Column", "Measure"):
+                source = node.get(kind, {}).get("Expression", {}).get("SourceRef", {})
+                if "Entity" in source:
+                    fields.add((kind, source["Entity"], node[kind]["Property"]))
+        for child in node.values() if isinstance(node, dict) else node:
+            if isinstance(child, dict | list):
+                collect(child)
+
+    pages = ROOT / "dashboard" / "MandiWatch.Report" / "definition" / "pages"
+    for path in pages.glob("*/visuals/*/visual.json"):
+        collect(json.loads(read(path)))
+    assert fields
+    columns = {("Column", *column) for column in model_columns()}
+    assert fields <= columns | {("Measure", *measure) for measure in measures}

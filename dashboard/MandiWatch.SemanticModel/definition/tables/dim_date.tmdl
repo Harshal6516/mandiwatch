@@ -10,6 +10,13 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: date_key
 
+	column month_start
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: db8f1739-fd85-55df-939c-45d4a4d90126
+		summarizeBy: none
+		sourceColumn: month_start
+
 	column year
 		dataType: int64
 		lineageTag: 90dd6ff1-1b95-5240-ab2b-5440b5f1ad6f

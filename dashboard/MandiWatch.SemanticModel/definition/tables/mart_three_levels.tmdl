@@ -6,13 +6,29 @@ table mart_three_levels
 		formatString: "₹"#,0.0
 		lineageTag: 7a2c7052-5c4e-5ece-aa57-a300f5c1cc3a
 
-	/// Median wholesale price per kg, on days that have all three prices. Choose one food.
-	measure 'Wholesale price' = IF(HASONEVALUE(dim_commodity[commodity]) && COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[wholesale_per_kg]))
+	/// Median wholesale price per kg, on days that have every price shown. Pulses have no mandi price. Choose one food.
+	measure 'Wholesale price' = 
+			IF(
+				HASONEVALUE(dim_commodity[commodity]),
+				IF(
+					SELECTEDVALUE(dim_commodity[mandi_like_for_like]),
+					IF(COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[wholesale_per_kg])),
+					IF(COUNTROWS(mart_state_month) >= 12, MEDIAN(mart_state_month[wholesale_per_kg]))
+				)
+			)
 		formatString: "₹"#,0.0
 		lineageTag: 2799c9fc-9d59-517b-9c4d-bd7254bf88d8
 
-	/// Median shop price per kg, on days that have all three prices. Choose one food.
-	measure 'Shop price' = IF(HASONEVALUE(dim_commodity[commodity]) && COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[shop_per_kg]))
+	/// Median shop price per kg, on days that have every price shown. Pulses have no mandi price. Choose one food.
+	measure 'Shop price' = 
+			IF(
+				HASONEVALUE(dim_commodity[commodity]),
+				IF(
+					SELECTEDVALUE(dim_commodity[mandi_like_for_like]),
+					IF(COUNTROWS(mart_three_levels) >= 12, MEDIAN(mart_three_levels[shop_per_kg])),
+					IF(COUNTROWS(mart_state_month) >= 12, MEDIAN(mart_state_month[shop_per_kg]))
+				)
+			)
 		formatString: "₹"#,0.0
 		lineageTag: 7b0de6fd-d9bf-5c87-8664-a526c22bd69e
 

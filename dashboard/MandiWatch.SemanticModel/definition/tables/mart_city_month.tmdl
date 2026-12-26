@@ -6,8 +6,11 @@ table mart_city_month
 		formatString: 0.0%
 		lineageTag: 519ffec7-ed85-5b2d-8d0b-3cf1e6286f08
 
-	/// The same without the 12 city-month limit, only for lines over time.
-	measure 'Mandi share by month' = MEDIAN(mart_city_month[mandi_share])
+	/// For lines over time. Empty in months when fewer than half of the chosen cities have a price.
+	measure 'Mandi share by month' = 
+			VAR usual = CALCULATE([Cities shown], ALLSELECTED(dim_date))
+			RETURN
+				IF(2 * [Cities shown] >= usual, MEDIAN(mart_city_month[mandi_share]))
 		formatString: 0.0%
 		lineageTag: eb23dcdf-e4b5-50c0-9f11-455696d91f29
 
@@ -22,12 +25,22 @@ table mart_city_month
 		lineageTag: 3a134020-5c52-5371-bedb-69545e3ecadc
 
 	/// Says how much data is behind the mandi share.
-	measure 'Data note' = IF(COUNTROWS(mart_city_month) >= 12, "Based on " & FORMAT([City-months shown], "#,0") & " monthly prices in " & [Cities shown] & " cities", "Not enough data for this choice")
+	measure 'Data note' = 
+			SWITCH(
+				TRUE(),
+				COUNTROWS(mart_city_month) >= 12, "Mandi share: " & FORMAT([City-months shown], "#,0") & " monthly prices in " & [Cities shown] & IF([Cities shown] = 1, " city", " cities"),
+				COUNTROWS(FILTER(dim_commodity, dim_commodity[mandi_like_for_like])) = 0, "No mandi price here: mandis sell whole pulses, shops sell split dal",
+				"Not enough data for a mandi share with this choice"
+			)
 		lineageTag: a216c9ee-3222-5a66-9e39-94c7e41b6663
 
 	/// A warning when rice is part of the choice.
 	measure 'Rice note' = IF(CALCULATE(COUNTROWS(mart_city_month), mart_city_month[is_weak] = TRUE()) > 0, "Rice: mandi and shop varieties probably differ")
 		lineageTag: 80baaf8e-aff2-5e4b-b5fd-b10ab18aa94c
+
+	/// The mandi share for a card, with words in place of a blank.
+	measure 'Mandi share text' = IF(ISBLANK([Mandi share]), "No data", FORMAT([Mandi share], "0.0%"))
+		lineageTag: bb41c4ff-4357-530b-bf86-ec0211e7db56
 
 	column month_key
 		dataType: dateTime

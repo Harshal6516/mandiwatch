@@ -16,6 +16,10 @@ table mart_state_month
 		formatString: 0.0%
 		lineageTag: 9a7159d5-3f35-5b5a-ac17-b0ac86a936d8
 
+	/// The wholesale share for a card, with words in place of a blank.
+	measure 'Wholesale share text' = IF(ISBLANK([Wholesale share]), "No data", FORMAT([Wholesale share], "0.0%"))
+		lineageTag: 725249c0-5cbd-583f-9654-c07fc5ff7947
+
 	column month_key
 		dataType: dateTime
 		formatString: d mmm yyyy

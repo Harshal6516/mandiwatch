@@ -58,6 +58,11 @@ def test_places_link_to_states(star):
         assert rows == [(0,)]
 
 
+def test_dim_date_knows_the_start_of_the_month(star):
+    rows = star.sql("select month_start, count(*) from dim_date group by 1 order by 1").fetchall()
+    assert rows == [(date(2015, 1, 1), 31), (date(2015, 2, 1), 3)]
+
+
 def test_dim_date_has_no_gaps(star):
     first, last, days = star.sql(
         "select min(date_key), max(date_key), count(*) from dim_date"
