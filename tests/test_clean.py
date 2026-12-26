@@ -3,6 +3,8 @@ from datetime import date, timedelta
 import pytest
 from conftest import city_row, mandi_row, state_row
 
+from mandiwatch import report
+
 
 def reasons(con):
     return con.sql("select reason from rejected_rows order by raw_id").fetchall()
@@ -243,3 +245,44 @@ def test_a_too_low_price_still_conflicts_with_its_twin(make_clean):
         ]
     )
     assert reasons(con) == [("price_too_low",), ("conflicting_duplicate",)]
+
+
+def chala(variety, price, day=1, **changes):
+    place = {"State": "Kerala", "District": "Thiruvananthapuram", "Variety": variety}
+    return mandi_row(f"{day:02}/02/2015", (price,) * 3, market="Chala APMC", **place | changes)
+
+
+def test_a_different_product_under_the_same_name_is_rejected(make_clean):
+    # Chala lists big onions near 24 rupees and a second kind, probably shallots, near 48.
+    con = make_clean(mandi=[chala("Big", "2400"), chala("Onion", "4800")])
+    assert reasons(con) == [("other_product",)]
+    assert con.sql("select variety, modal_per_kg from clean_mandi_price").fetchall() == [
+        ("Big", 24.0)
+    ]
+
+
+def test_report_shows_the_evidence_for_the_other_product_rule(make_clean):
+    # The listed kind is dearer on 1 of 2 days in 2015 and on the one day in 2016.
+    con = make_clean(
+        mandi=[
+            chala("Big", "2400"),
+            chala("Onion", "4800"),
+            chala("Big", "2400", day=2),
+            chala("Onion", "2000", day=2),
+            chala("Big", "2400", Arrival_Date="01/02/2016"),
+            chala("Onion", "4800", Arrival_Date="01/02/2016"),
+        ]
+    )
+    assert "| Chala | onion | Onion | 3 | 67% | 48.0 | 24.0 | 50% in 2015 |" in (
+        report.other_products(con)
+    )
+
+
+def test_other_product_rule_is_only_for_the_listed_mandi_and_food(make_clean):
+    con = make_clean(
+        mandi=[
+            mandi_row("01/02/2015", Variety="Onion"),  # Azadpur
+            chala("Onion", "2000", Commodity="Tomato"),
+        ]
+    )
+    assert reasons(con) == []

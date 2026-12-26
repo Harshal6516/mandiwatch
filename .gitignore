@@ -1,5 +1,7 @@
 .env
 data/
+# The dashboard's small summary tables are shared.
+!/dashboard/data/
 *.duckdb
 .venv/
 __pycache__/
@@ -7,3 +9,5 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 .superpowers/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

@@ -1,0 +1,83 @@
+table mart_state_month
+	lineageTag: 99d1098d-6b71-581c-b03a-990dc103ebbb
+
+	/// Wholesale price as a share of the shop price. Empty under 12 state-months.
+	measure 'Wholesale share' = IF(COUNTROWS(mart_state_month) >= 12, MEDIAN(mart_state_month[wholesale_share]))
+		formatString: 0.0%
+		lineageTag: 2abaaf58-45ad-56a4-9d2d-638bf159af2e
+
+	/// The same, leaving out days when the two prices do not fit together.
+	measure 'Wholesale share without suspect days' = IF(COUNT(mart_state_month[wholesale_share_clean]) >= 12, MEDIAN(mart_state_month[wholesale_share_clean]))
+		formatString: 0.0%
+		lineageTag: d82e3c2a-dfa0-5b3f-a984-7c143b9295ba
+
+	/// The same without the 12 state-month limit, only for lines over time.
+	measure 'Wholesale share by month' = MEDIAN(mart_state_month[wholesale_share])
+		formatString: 0.0%
+		lineageTag: 9a7159d5-3f35-5b5a-ac17-b0ac86a936d8
+
+	/// The wholesale share for a card, with words in place of a blank.
+	measure 'Wholesale share text' = IF(ISBLANK([Wholesale share]), "No data", FORMAT([Wholesale share], "0.0%"))
+		lineageTag: 725249c0-5cbd-583f-9654-c07fc5ff7947
+
+	column month_key
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		lineageTag: 952d6934-0af5-584e-ad61-3d3f80f1ff22
+		summarizeBy: none
+		sourceColumn: month_key
+
+	column state_key
+		dataType: int64
+		isHidden
+		lineageTag: 988fab33-b2c7-5918-b8fd-b6d763a2a28d
+		summarizeBy: none
+		sourceColumn: state_key
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: 9d951dab-bf13-5984-982a-af84be009509
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column wholesale_per_kg
+		dataType: double
+		lineageTag: 29af9fd3-2f72-5f0b-8d6b-e52a1ddd9dc7
+		summarizeBy: none
+		sourceColumn: wholesale_per_kg
+
+	column shop_per_kg
+		dataType: double
+		lineageTag: 0c5a4651-ae60-53e2-b99a-17e7352518bd
+		summarizeBy: none
+		sourceColumn: shop_per_kg
+
+	column wholesale_share
+		dataType: double
+		formatString: 0%
+		lineageTag: 34433910-722d-5207-8845-e8bf1c11d214
+		summarizeBy: none
+		sourceColumn: wholesale_share
+
+	column wholesale_share_clean
+		dataType: double
+		formatString: 0%
+		lineageTag: aeeeb510-4c24-5ddd-a4c9-7869ed4e2902
+		summarizeBy: none
+		sourceColumn: wholesale_share_clean
+
+	column paired_days
+		dataType: int64
+		lineageTag: 70859fbc-d437-5bd6-ab3a-c64ea128c554
+		summarizeBy: none
+		sourceColumn: paired_days
+
+	partition mart_state_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_state_month.parquet"))
+				in
+				    Source

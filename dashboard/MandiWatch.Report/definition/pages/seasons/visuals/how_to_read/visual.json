@@ -1,0 +1,156 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "how_to_read",
+  "position": {
+    "x": 16,
+    "y": 556,
+    "z": 10000,
+    "height": 156,
+    "width": 1248,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "How to read it. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "Each price is compared with the average of the 12 months around it in the same city. 124 means 24% above normal. The typical year is the middle one, so one wild year cannot make a season.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What counts as a season. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "At least 10 points between the cheapest and dearest month, and both must hold in 80% of years. Only tomato, onion and potato pass.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Tomatoes are less certain. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "They are dear twice, in July and again in October and November, and cities differ. Pick a city to see its own pattern.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What this cannot tell you. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "There are only 5 to 9 years of data for each month, so this is a pattern, not a forecast. Harvest months are shown only where a source names that crop.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

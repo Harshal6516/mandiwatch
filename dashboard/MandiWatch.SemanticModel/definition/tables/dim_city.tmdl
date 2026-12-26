@@ -1,0 +1,48 @@
+table dim_city
+	lineageTag: 097c256a-7054-52d6-b060-e8c2b7bb4810
+
+	column city_key
+		dataType: int64
+		isHidden
+		lineageTag: e2cd1680-962b-5b0f-be37-81b6f65fc676
+		summarizeBy: none
+		sourceColumn: city_key
+
+	column city
+		dataType: string
+		lineageTag: bd177327-bba0-50df-b07d-3c675832d71e
+		summarizeBy: none
+		sourceColumn: city
+
+	column state_key
+		dataType: int64
+		isHidden
+		lineageTag: c5bf2706-6922-5961-bd88-5e206bfbeac7
+		summarizeBy: none
+		sourceColumn: state_key
+
+	column latitude
+		dataType: double
+		lineageTag: 74370bdb-0b85-517a-955f-7dcc27528c45
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		lineageTag: 3e1ce63f-f984-5786-b3c9-7ea42b2cbbe5
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column has_season
+		dataType: boolean
+		lineageTag: 02663f6b-51f4-56c7-92d8-483bf41e7bb7
+		summarizeBy: none
+		sourceColumn: has_season
+
+	partition dim_city = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_city.parquet"))
+				in
+				    Source

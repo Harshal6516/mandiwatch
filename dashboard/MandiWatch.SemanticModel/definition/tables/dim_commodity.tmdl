@@ -1,0 +1,42 @@
+table dim_commodity
+	lineageTag: a928c6c9-8091-5311-bc07-92862ff34dc8
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: b4fa7691-59cb-5698-a841-381ecfb94108
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column commodity
+		dataType: string
+		lineageTag: ae1f664c-e3b1-5681-b179-f0fe71df1891
+		summarizeBy: none
+		sourceColumn: commodity
+		sortByColumn: commodity_key
+
+	column mandi_form
+		dataType: string
+		lineageTag: a6f4e43d-a47a-59cb-9ce0-54199b78058e
+		summarizeBy: none
+		sourceColumn: mandi_form
+
+	column retail_form
+		dataType: string
+		lineageTag: 04d831e3-6c04-57e4-947c-e42044a7509c
+		summarizeBy: none
+		sourceColumn: retail_form
+
+	column mandi_like_for_like
+		dataType: boolean
+		lineageTag: 60e0d93a-a51b-582b-b7bc-565d2874e003
+		summarizeBy: none
+		sourceColumn: mandi_like_for_like
+
+	partition dim_commodity = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_commodity.parquet"))
+				in
+				    Source

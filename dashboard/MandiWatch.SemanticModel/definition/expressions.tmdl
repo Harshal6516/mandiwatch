@@ -1,0 +1,3 @@
+/// The folder that holds the Parquet files. Change this one setting after copying the project.
+expression DataFolder = "C:\mandiwatch\dashboard\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2dca72af-e943-546d-a2ec-e6edd7f3bb60

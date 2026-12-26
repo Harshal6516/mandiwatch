@@ -34,6 +34,7 @@ ALTER TABLE dim_city ADD PRIMARY KEY (city_key);
 CREATE OR REPLACE TABLE dim_date AS
 SELECT
     day::DATE AS date_key,
+    date_trunc('month', day)::DATE AS month_start,
     year(day)::INTEGER AS year,
     month(day)::INTEGER AS month,
     isodow(day)::INTEGER AS day_of_week,  -- 1 is Monday

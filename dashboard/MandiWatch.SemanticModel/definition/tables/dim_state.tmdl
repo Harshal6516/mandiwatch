@@ -1,0 +1,23 @@
+table dim_state
+	lineageTag: 214ee4a0-9c76-58a9-8f77-14733945ffbc
+
+	column state_key
+		dataType: int64
+		isHidden
+		lineageTag: ef9d7dc9-0f02-54e1-a21b-4ca8efe99515
+		summarizeBy: none
+		sourceColumn: state_key
+
+	column state_name
+		dataType: string
+		lineageTag: 8d851f53-2c50-578a-823d-94ab777e1d56
+		summarizeBy: none
+		sourceColumn: state_name
+
+	partition dim_state = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_state.parquet"))
+				in
+				    Source

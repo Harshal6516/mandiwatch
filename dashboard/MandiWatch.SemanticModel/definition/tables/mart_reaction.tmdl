@@ -1,0 +1,116 @@
+table mart_reaction
+	lineageTag: df7562d3-46a5-5adb-94b6-7aa75fbdee2a
+
+	/// Median change in the mandi price. Choose one food and one direction.
+	measure 'Mandi change' = SELECTEDVALUE(mart_reaction[mandi_change])
+		formatString: +0%;-0%;0%
+		lineageTag: da2581d4-01e2-50f4-b08b-9b9f6e207784
+
+	/// Median change in the shop price. Choose one food and one direction.
+	measure 'Shop change' = SELECTEDVALUE(mart_reaction[shop_change])
+		formatString: +0%;-0%;0%
+		lineageTag: 9ac4c719-13d8-598b-ba2f-ad8e28225be4
+
+	/// Share of the mandi change, in rupees, that reached the shop. It depends on the limits used, so it is not a headline.
+	measure 'Passed on after 6 weeks' = CALCULATE(SELECTEDVALUE(mart_reaction[rupees_passed_on]), mart_reaction[day_offset] = 42)
+		formatString: 0%
+		lineageTag: d794347c-9329-56a6-8b11-22c412328b87
+
+	/// Number of big moves behind the lines.
+	measure 'Big moves' = CALCULATE(SELECTEDVALUE(mart_reaction[events]), mart_reaction[day_offset] = 42)
+		formatString: #,0
+		lineageTag: b866e57d-3891-5ce5-9355-52585ccea7ef
+
+	/// Share of a big mandi rise, in rupees, that reached the shop after 6 weeks. It varies with the limits used.
+	measure 'Rise passed on' = CALCULATE([Passed on after 6 weeks], mart_reaction[direction] = "rise")
+		formatString: 0%
+		lineageTag: 541b0b19-d7ba-5ff1-b36c-3a6759dd6626
+
+	/// Share of a big mandi fall, in rupees, that reached the shop after 6 weeks. It varies with the limits used.
+	measure 'Fall passed on' = CALCULATE([Passed on after 6 weeks], mart_reaction[direction] = "fall")
+		formatString: 0%
+		lineageTag: 29130a67-7bb3-5a87-8d98-b703d4fcd6af
+
+	/// The share passed on, as words for a card.
+	measure 'Passed on note' = IF(ISBLANK([Rise passed on]) || ISBLANK([Fall passed on]), "Choose one food", "Rises " & FORMAT([Rise passed on], "0%") & ", falls " & FORMAT([Fall passed on], "0%"))
+		lineageTag: 5f30f369-142f-5cc5-baad-e6ed6c3a0912
+
+	/// All big moves, also those without a price on every day of the chart. Choose one food and one direction.
+	measure 'Big moves found' = CALCULATE(SELECTEDVALUE(mart_reaction[events_found]), mart_reaction[day_offset] = 42)
+		formatString: #,0
+		lineageTag: a0e59bc7-e2b2-50fb-83f7-e524acd92730
+
+	/// The subtitle of the rise chart.
+	measure 'Rise note' = "Typical change from day -14. " & CALCULATE([Big moves], mart_reaction[direction] = "rise") & " of " & CALCULATE([Big moves found], mart_reaction[direction] = "rise") & " such moves have full data"
+		lineageTag: 598563db-a67c-5f96-8ca5-7de1f36f6c4b
+
+	/// The subtitle of the fall chart.
+	measure 'Fall note' = "Typical change from day -14. " & CALCULATE([Big moves], mart_reaction[direction] = "fall") & " of " & CALCULATE([Big moves found], mart_reaction[direction] = "fall") & " such moves have full data"
+		lineageTag: 4310e18f-33c0-571a-86b9-0a54259662bb
+
+	column commodity_key
+		dataType: int64
+		isHidden
+		lineageTag: e42664d0-1ad9-5428-9454-2009e19a052c
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+	column direction
+		dataType: string
+		lineageTag: 9b8c8f9c-5955-5d42-aa9c-301e90fa0b23
+		summarizeBy: none
+		sourceColumn: direction
+
+	column day_offset
+		dataType: int64
+		lineageTag: 66200511-e241-576e-8e98-c0eee0df7280
+		summarizeBy: none
+		sourceColumn: day_offset
+
+	column mandi_change
+		dataType: double
+		formatString: 0%
+		lineageTag: c212f004-780d-58b2-ba68-0bcc6114bc66
+		summarizeBy: none
+		sourceColumn: mandi_change
+
+	column shop_change
+		dataType: double
+		formatString: 0%
+		lineageTag: ad5c5263-614b-5ab9-abb3-2ca5eea43b23
+		summarizeBy: none
+		sourceColumn: shop_change
+
+	column passed_on
+		dataType: double
+		formatString: 0%
+		lineageTag: 01e57100-e635-5c29-8b48-4b748d94479d
+		summarizeBy: none
+		sourceColumn: passed_on
+
+	column rupees_passed_on
+		dataType: double
+		formatString: 0%
+		lineageTag: 1f0f6128-544b-51e3-8899-ac430da42b66
+		summarizeBy: none
+		sourceColumn: rupees_passed_on
+
+	column events
+		dataType: int64
+		lineageTag: 12f184dd-cea9-54e2-aece-76d2e4cc8045
+		summarizeBy: none
+		sourceColumn: events
+
+	column events_found
+		dataType: int64
+		lineageTag: d13551c4-1c11-590c-9311-ca6a7b732403
+		summarizeBy: none
+		sourceColumn: events_found
+
+	partition mart_reaction = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_reaction.parquet"))
+				in
+				    Source

@@ -1,6 +1,6 @@
-"""Write the measured numbers of Stage 1 into RESULTS.md.
+"""Write the measured numbers of each stage into RESULTS.md.
 
-Only the text between the two markers is replaced, so notes written by hand stay.
+Only the text between a stage's two markers is replaced, so notes written by hand stay.
 """
 
 from pathlib import Path
@@ -11,6 +11,8 @@ from mandiwatch import checks
 
 START = "<!-- stage1:start -->"
 END = "<!-- stage1:end -->"
+START2 = "<!-- stage2:start -->"
+END2 = "<!-- stage2:end -->"
 GAP_DAYS = 5
 GAPS_SHOWN = 3
 
@@ -46,22 +48,35 @@ GAPS = f"""
 
 
 def write_results(con: duckdb.DuckDBPyConnection, path: Path) -> None:
-    """Replace the text between the markers in the file at `path`."""
+    """Replace the Stage 1 numbers in the file at `path`."""
+    _replace(path, START, END, stage1(con))
+
+
+def write_stage2(con: duckdb.DuckDBPyConnection, path: Path) -> None:
+    """Replace the Stage 2 numbers in the file at `path`."""
+    _replace(path, START2, END2, stage2(con))
+
+
+def _replace(path: Path, start: str, end: str, new: str) -> None:
     text = path.read_text(encoding="utf-8")
-    if text.count(START) != 1 or text.count(END) != 1 or text.index(START) > text.index(END):
-        raise ValueError(f"{path} needs one {START} line followed by one {END} line")
-    before, after = text.split(START)[0], text.split(END)[1]
-    path.write_text(f"{before}{START}\n{stage1(con)}\n{END}{after}", encoding="utf-8", newline="\n")
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(start) > text.index(end):
+        raise ValueError(f"{path} needs one {start} line followed by one {end} line")
+    before, after = text.split(start)[0], text.split(end)[1]
+    path.write_text(f"{before}{start}\n{new}\n{end}{after}", encoding="utf-8", newline="\n")
+
+
+def _table(con: duckdb.DuckDBPyConnection, headers: str, sql: str) -> str:
+    columns = headers.split(" | ")
+    lines = [columns, ["---"] * len(columns)]
+    lines += [[_text(value) for value in row] for row in con.sql(sql).fetchall()]
+    return "\n".join(f"| {' | '.join(line)} |" for line in lines)
 
 
 def stage1(con: duckdb.DuckDBPyConnection) -> str:
     """Every measured number of Stage 1, as Markdown."""
 
     def table(headers: str, sql: str) -> str:
-        columns = headers.split(" | ")
-        lines = [columns, ["---"] * len(columns)]
-        lines += [[_text(value) for value in row] for row in con.sql(sql).fetchall()]
-        return "\n".join(f"| {' | '.join(line)} |" for line in lines)
+        return _table(con, headers, sql)
 
     passed = "\n".join(
         ["| Check | Bad rows |", "| --- | --- |"]
@@ -99,6 +114,9 @@ def stage1(con: duckdb.DuckDBPyConnection) -> str:
             ORDER BY r.source, rejected DESC, r.reason
             """,
         ),
+        "### Kinds rejected as another product",
+        "Rupees per kg. `seeds/other_product.csv` lists them.",
+        other_products(con),
         "### Rows left out because they are outside the project's scope",
         table(
             "Rows | Loaded | Used | Left out",
@@ -265,6 +283,300 @@ def stage1(con: duckdb.DuckDBPyConnection) -> str:
             ),
         ]
     return "\n\n".join(parts)
+
+
+def stage2(con: duckdb.DuckDBPyConnection) -> str:
+    """Every measured number behind the dashboard, as Markdown."""
+
+    def table(headers: str, sql: str) -> str:
+        return _table(con, headers, sql)
+
+    # The share of a mandi's move that shops had passed on, per setting, for one direction.
+    passed_on = """
+        SELECT setting, commodity_key,
+            max(rupees_passed_on) FILTER (direction = 'rise') AS rise,
+            max(rupees_passed_on) FILTER (direction = 'fall') AS fall,
+            COALESCE(max(events) FILTER (direction = 'rise'), 0) AS rises,
+            COALESCE(max(events) FILTER (direction = 'fall'), 0) AS falls
+        FROM mart_reaction_check WHERE day_offset = 42
+        GROUP BY setting, commodity_key
+    """
+    years = range(2015, 2024)
+    share_of_year = "median(mandi_share) FILTER (year(month_key) = {})"
+    by_year = ", ".join(f"COALESCE({percent(share_of_year.format(y))}, 'none')" for y in years)
+    after_wholesale = (
+        "sum(shop_per_kg - wholesale_per_kg) FILTER ({0})"
+        " / sum(shop_per_kg - mandi_per_kg) FILTER ({0})"
+    )
+    gap_by_period = ", ".join(
+        f"COALESCE({percent('(' + after_wholesale.format(period) + ')')}, 'none')"
+        for period in ("true", "year(month_key) <= 2018", "year(month_key) >= 2019")
+    )
+    in_order = percent(f"({after_wholesale.format('wholesale_per_kg >= mandi_per_kg')})")
+    split_by_food = ", ".join(
+        f"COALESCE({percent('(' + after_wholesale.format(food) + ')')}, 'none')"
+        for food in ("commodity = 'tomato'", "commodity = 'onion'", "commodity = 'potato'")
+    )
+    return "\n\n".join(
+        [
+            "Produced by `uv run python -m mandiwatch.marts`.",
+            "### Page 1: mandi price as a share of the shop price, by city",
+            "The median over city-months with at least 5 mandi days. An own mandi is in the city."
+            " Otherwise a mandi in the same district stands in.",
+            table(
+                "Commodity | All matches | Own mandi only | Cities | Cities with own mandi"
+                " | City-months | City-months with the mandi above the shop",
+                """
+                SELECT commodity,
+                    printf('%.1f%%', 100 * median(mandi_share)),
+                    COALESCE(printf('%.1f%%', 100 * median(mandi_share) FILTER (match = 'city')),
+                        'none'),
+                    count(DISTINCT city_key),
+                    count(DISTINCT city_key) FILTER (match = 'city'),
+                    count(*),
+                    printf('%.1f%%', 100 * avg((mandi_share > 1)::INTEGER))
+                FROM mart_city_month JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 1: Does the mandi share hold in every year?",
+            "The same share of the shop price, all matches, year by year.",
+            table(
+                "Commodity | " + " | ".join(str(year) for year in years),
+                f"""
+                SELECT commodity, {by_year}
+                FROM mart_city_month JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 1: wholesale price as a share of the shop price, by state",
+            table(
+                "Commodity | All days | Without suspect days | States | State-months",
+                """
+                SELECT commodity,
+                    printf('%.1f%%', 100 * median(wholesale_share)),
+                    COALESCE(printf('%.1f%%', 100 * median(wholesale_share_clean)), 'none'),
+                    count(DISTINCT state_key), count(*)
+                FROM mart_state_month JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 1: all three prices on the same days",
+            table(
+                "Commodity | Mandi, share of shop | Wholesale, share of shop | States"
+                " | State-months",
+                """
+                SELECT commodity,
+                    printf('%.1f%%', 100 * median(mandi_per_kg / shop_per_kg)),
+                    printf('%.1f%%', 100 * median(wholesale_per_kg / shop_per_kg)),
+                    count(DISTINCT state_key), count(*)
+                FROM mart_three_levels JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 1: how much of the gap comes after wholesale",
+            "The rupees between the wholesale and shop price, as a share of the rupees between the"
+            " mandi and shop price. Rice and wheat are left out: their mandi and wholesale prices"
+            " are too close to split the gap.",
+            table(
+                "Commodity | All years | 2015 to 2018 | 2019 to 2023",
+                f"""
+                SELECT commodity, {gap_by_period}
+                FROM mart_three_levels JOIN dim_commodity USING (commodity_key)
+                WHERE commodity IN ('tomato', 'onion', 'potato')
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "The answer depends on the method and the state. In some state-months the mandi price"
+            " is above the wholesale price, which pushes the share up.",
+            table(
+                "Commodity | Only months with wholesale above the mandi | The middle state"
+                " | States under half | State-months with the mandi above wholesale",
+                f"""
+                WITH vegetable AS (
+                    SELECT * FROM mart_three_levels JOIN dim_commodity USING (commodity_key)
+                    WHERE commodity IN ('tomato', 'onion', 'potato')
+                ), state AS (
+                    SELECT commodity_key, {after_wholesale.format("true")} AS share
+                    FROM vegetable GROUP BY commodity_key, state_key
+                )
+                SELECT commodity,
+                    {in_order},
+                    (SELECT {percent("median(share)")} FROM state
+                        WHERE state.commodity_key = vegetable.commodity_key),
+                    (SELECT count(*) FILTER (share < 0.5) || ' of ' || count(*) FROM state
+                        WHERE state.commodity_key = vegetable.commodity_key),
+                    {percent("avg((mandi_per_kg > wholesale_per_kg)::INTEGER)")}
+                FROM vegetable GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "The share after wholesale, state by state. Over 100% means the mandi price is above"
+            " the wholesale price.",
+            table(
+                "State | Tomato | Onion | Potato",
+                f"""
+                SELECT state_name, {split_by_food}
+                FROM mart_three_levels JOIN dim_state USING (state_key)
+                JOIN dim_commodity USING (commodity_key)
+                WHERE commodity IN ('tomato', 'onion', 'potato')
+                GROUP BY state_name ORDER BY state_name
+                """,
+            ),
+            "### Page 2: how many days shops take to follow",
+            "The delay at which 14-day price changes match the shop's best. The range covers 90%"
+            " of 1,000 resamples of the states. A score of 1 is a perfect match.",
+            table(
+                "Commodity | Compared with | Days | Range | Match score | Score on the same day",
+                """
+                SELECT commodity, best.source, best.best_lag_days, best.low || ' to ' || best.high,
+                    printf('%.2f', at_best.match_score), printf('%.2f', same_day.match_score)
+                FROM mart_best_lag AS best
+                JOIN dim_commodity USING (commodity_key)
+                JOIN mart_lag AS at_best ON at_best.commodity_key = best.commodity_key
+                    AND at_best.source = best.source AND at_best.lag_days = best.best_lag_days
+                JOIN mart_lag AS same_day ON same_day.commodity_key = best.commodity_key
+                    AND same_day.source = best.source AND same_day.lag_days = 0
+                ORDER BY best.source, best.commodity_key
+                """,
+            ),
+            "### Page 2: what shops do after a big move at the mandi",
+            "A big move is a mandi price 25% up, or 20% down, on 14 days earlier. Changes are"
+            " medians, 42 days after the move is seen, against 14 days before it. The mandi price"
+            " is lower than the shop price, so an equal change in rupees is a smaller percentage"
+            " for the shop. The rupee columns are the fair measure of what is passed on. A move is"
+            " used only if both prices are known on all 9 days that the chart shows.",
+            table(
+                "Commodity | Move | Mandi change | Shop change | Passed on by day 42, in percent"
+                " | In rupees: by day 14 | By day 28 | By day 42 | Moves used | Moves found",
+                f"""
+                SELECT commodity, direction,
+                    printf('%+.0f%%', 100 * max(mandi_change) FILTER (day_offset = 42)),
+                    printf('%+.0f%%', 100 * max(shop_change) FILTER (day_offset = 42)),
+                    {percent("max(passed_on) FILTER (day_offset = 42)")},
+                    {percent("max(rupees_passed_on) FILTER (day_offset = 14)")},
+                    {percent("max(rupees_passed_on) FILTER (day_offset = 28)")},
+                    {percent("max(rupees_passed_on) FILTER (day_offset = 42)")},
+                    any_value(events), any_value(events_found)
+                FROM mart_reaction JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity, direction
+                ORDER BY commodity_key, direction DESC
+                """,
+            ),
+            "### Page 2: how often shops rise after a jump at the mandi",
+            "How often the shop price rises over 5% within 4 weeks of a jump of 25% or more, and"
+            " within any 4 weeks. This looks back at old prices. It is not a test on new ones.",
+            table(
+                "Commodity | Jumps | Shop rose after a jump | Shop rose in any 4 weeks"
+                " | Shop did not rise at all after a jump",
+                f"""
+                SELECT commodity, jumps, {percent("rose_after_jump")}, {percent("rose_usually")},
+                    {percent("not_risen_after_jump")}
+                FROM mart_after_jump JOIN dim_commodity USING (commodity_key)
+                ORDER BY commodity_key
+                """,
+            ),
+            "### Page 2: Would other limits change the answer?",
+            "Shares passed on are in rupees. The size of a move cannot change the days, so the days"
+            " are tested by four settings: main, the two periods, and without suspect days.",
+            table(
+                "Setting | Commodity | Days after mandi | Range | Days after wholesale"
+                " | Rise passed on by day 42 | Fall passed on by day 42 | Rises | Falls",
+                f"""
+                SELECT setting, commodity, mandi.best_lag_days, mandi.low || ' to ' || mandi.high,
+                    shop.best_lag_days,
+                    COALESCE({percent("rise")}, 'none'),
+                    COALESCE({percent("fall")}, 'none'),
+                    COALESCE(rises, 0), COALESCE(falls, 0)
+                FROM (FROM mart_lag_check WHERE source = 'mandi') AS mandi
+                JOIN (FROM mart_lag_check WHERE source = 'wholesale') AS shop
+                    USING (setting, commodity_key)
+                LEFT JOIN ({passed_on}) USING (setting, commodity_key)
+                JOIN dim_commodity USING (commodity_key)
+                ORDER BY commodity_key, setting <> 'main', setting
+                """,
+            ),
+            "### Page 3: the cheapest and dearest month of each food",
+            "100 is the average of the 12 months around it in the same place. A real season needs"
+            " 10 points between the two months, and both to hold in at least 80% of years.",
+            table(
+                "Commodity | Cheapest month | Index | Years below normal | Dearest month | Index"
+                " | Years above normal | Real season",
+                """
+                SELECT commodity,
+                    monthname(make_date(2020, arg_min(month, season_index), 1)),
+                    printf('%.0f', min(season_index)),
+                    arg_min(years_below_normal || ' of ' || years, season_index),
+                    monthname(make_date(2020, arg_max(month, season_index), 1)),
+                    printf('%.0f', max(season_index)),
+                    arg_max(years_above_normal || ' of ' || years, season_index),
+                    CASE WHEN any_value(is_seasonal) THEN 'yes' ELSE 'no' END
+                FROM mart_season JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 3: how many cities share the season",
+            "Cities below normal in the food's cheapest month, and above normal in its dearest."
+            " Only foods with a real season.",
+            table(
+                "Commodity | Below normal, cheapest month | Above normal, dearest month",
+                """
+                WITH food AS (
+                    SELECT commodity_key, arg_min(month, season_index) AS cheapest,
+                        arg_max(month, season_index) AS dearest
+                    FROM mart_season WHERE is_seasonal GROUP BY commodity_key
+                )
+                SELECT commodity,
+                    count(*) FILTER (month = cheapest AND season_index < 100) || ' of '
+                        || count(*) FILTER (month = cheapest),
+                    count(*) FILTER (month = dearest AND season_index > 100) || ' of '
+                        || count(*) FILTER (month = dearest)
+                FROM mart_season_city JOIN food USING (commodity_key)
+                JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+        ]
+    )
+
+
+def other_products(con: duckdb.DuckDBPyConnection) -> str:
+    """The evidence for each entry in seeds/other_product.csv, as a Markdown table."""
+    return _table(
+        con,
+        "Mandi | Commodity | Rejected kind | Days with both kinds | Days it is dearer"
+        " | Its typical price | Typical price of the rest | Year it is dearer least often",
+        f"""
+        WITH per_day AS (
+            SELECT o.mandi, o.commodity, o.variety, s.date,
+                median(modal_per_kg) FILTER (s.variety = o.variety) AS other,
+                median(modal_per_kg) FILTER (s.variety <> o.variety) AS rest
+            FROM seed_other_product AS o
+            JOIN seed_commodity AS c USING (commodity)
+            JOIN stg_market AS m ON m.state_key = o.state_key AND m.market = o.mandi
+            JOIN stg_mandi_price AS s
+                ON s.market_key = m.market_key AND s.commodity_key = c.commodity_key
+            WHERE modal_per_kg >= 0.5
+            GROUP BY ALL
+            HAVING other IS NOT NULL AND rest IS NOT NULL
+        ), per_year AS (
+            SELECT mandi, commodity, variety, year(date) AS year,
+                avg((other > rest)::INTEGER) AS dearer
+            FROM per_day GROUP BY mandi, commodity, variety, year(date)
+        )
+        SELECT mandi, commodity, variety, count(*), {percent("avg((other > rest)::INTEGER)")},
+            printf('%.1f', median(other)), printf('%.1f', median(rest)),
+            (SELECT {percent("min(dearer)")} || ' in ' || arg_min(year, (dearer, year))
+                FROM per_year AS y
+                WHERE y.mandi = per_day.mandi AND y.commodity = per_day.commodity
+                    AND y.variety = per_day.variety)
+        FROM per_day GROUP BY mandi, commodity, variety ORDER BY ALL
+        """,
+    )
+
+
+def percent(share: str) -> str:
+    """SQL that writes a share as a whole percent, with exact halves rounded up as Power BI does."""
+    return f"printf('%.0f%%', round(round(100 * {share}, 6)))"
 
 
 def _text(value: object) -> str:

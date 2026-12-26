@@ -1,0 +1,79 @@
+relationship 7c1a2417-d95c-5441-af7c-6bd46523ffe4
+	fromColumn: mart_city_month.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship 89ebdab4-c5ab-50f7-bc56-ebce04af4753
+	fromColumn: mart_state_month.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship a617f5c2-044b-5d1e-9604-c1e4be4f4c17
+	fromColumn: mart_three_levels.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship 1db2910a-dca2-5839-a3d2-62b70ec7f01e
+	fromColumn: mart_lag.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship b1c32585-87a1-5851-941f-13cb60620c3d
+	fromColumn: mart_best_lag.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship c1bc0983-0e46-5662-b192-c91571e0617a
+	fromColumn: mart_reaction.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship 02833421-8644-5db3-ae6d-c285d32a8e64
+	fromColumn: mart_season.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship cef6e2df-6737-5277-9a1b-36be1ef992d8
+	fromColumn: mart_season_city.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship bcfe82c1-ab0f-5ed7-a4b8-cc7c637dad80
+	fromColumn: dim_harvest_month.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship aa150e63-8a26-5c66-85ee-7dd2fe736c89
+	fromColumn: mart_city_month.month_key
+	toColumn: dim_date.date_key
+
+relationship 6ae6505a-90a3-5eed-a71f-46a3714d297e
+	fromColumn: mart_state_month.month_key
+	toColumn: dim_date.date_key
+
+relationship 881102a1-2237-5548-8b18-e52328adc928
+	fromColumn: mart_three_levels.month_key
+	toColumn: dim_date.date_key
+
+relationship b09e9981-bc26-5b4e-9969-d699a08323ad
+	fromColumn: mart_city_month.city_key
+	toColumn: dim_city.city_key
+
+relationship f94473ae-2b99-5cd9-8b83-4774c789ea83
+	fromColumn: mart_season_city.city_key
+	toColumn: dim_city.city_key
+
+relationship f3870a32-f35e-5d24-baf2-902fc67e140d
+	fromColumn: dim_city.state_key
+	toColumn: dim_state.state_key
+
+relationship 9e979b63-4900-5e56-a8b3-1b2470796e90
+	fromColumn: mart_state_month.state_key
+	toColumn: dim_state.state_key
+
+relationship b2c1bf13-f6e5-59cf-8b9f-62b38449a94c
+	fromColumn: mart_three_levels.state_key
+	toColumn: dim_state.state_key
+
+relationship 5a6fdb8d-bcb9-5db4-9db8-39e254124ef8
+	fromColumn: mart_season.month
+	toColumn: dim_month.month
+
+relationship ff111d7e-f46e-59c6-bb7f-2ed593ee3120
+	fromColumn: mart_season_city.month
+	toColumn: dim_month.month
+
+relationship a0156810-7e30-5d4a-84b6-742c6839bab5
+	fromColumn: dim_harvest_month.month
+	toColumn: dim_month.month

@@ -1,0 +1,56 @@
+table dim_date
+	lineageTag: 52e93448-bafa-53e1-94e2-00ccb49e90fe
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: dedc8ea7-b4e7-5140-a2b5-2837ecc30c39
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column month_start
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: db8f1739-fd85-55df-939c-45d4a4d90126
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column year
+		dataType: int64
+		lineageTag: 90dd6ff1-1b95-5240-ab2b-5440b5f1ad6f
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		lineageTag: 7eae95ea-5e4e-56ba-8620-c0b547e7cec2
+		summarizeBy: none
+		sourceColumn: month
+
+	column day_of_week
+		dataType: int64
+		lineageTag: 3cfe5074-daf1-52da-aee1-ccd7cbbb95be
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 9bbb1402-507b-5a91-8589-ed7eeb90a76e
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column festival
+		dataType: string
+		lineageTag: 39f944a9-b0ac-5c9d-8082-2785f60971b0
+		summarizeBy: none
+		sourceColumn: festival
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_date.parquet"))
+				in
+				    Source
