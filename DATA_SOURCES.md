@@ -38,6 +38,30 @@ First run with `uv run python -m mandiwatch.probe`, then with single timed reque
 Years covered and duplicate rows could not be checked. The response shape also differs from
 the documentation: rows are always under `output.data`.
 
+## India Data Portal: state prices, downloaded 26 Dec 2026
+
+`uv run python -m mandiwatch.idp`. Daily retail (rupees per kg) and wholesale (rupees per
+quintal) by state, from the Department of Consumer Affairs. Licence: Open Data Commons
+Attribution.
+
+| Kind | Rows | Dates seen in Maharashtra and Delhi |
+|---|---|---|
+| Retail | 864,280 | 2015-01-01 to 2023-11-03 |
+| Wholesale | 916,300 | 2015-01-01 to 2024-08-28 |
+
+## World Food Programme on HDX: city prices, downloaded 26 Dec 2026
+
+`uv run python -m mandiwatch.wfp`. Monthly retail prices, 216,151 rows from 1994-01-15 to
+2026-10-15. Licence: CC BY-IGO.
+
+- **"Lentils" is tur.** Typical monthly difference from state tur prices: Delhi 1.9%,
+  Chandigarh 2.8%, Puducherry 2.1%. Against masoor: 24.3%, 23.9%, 25.9%.
+- **Wrong locations.** Raipur is listed in Maharashtra, and the coordinates of Raipur, Nagpur
+  and Jaipur are wrong. `seeds/wfp_city_fix.csv` corrects them. The 55 cities with at least 80
+  months of data were reviewed by eye; the smaller ones were not.
+- Zones and "National Average" are listed as if they were cities.
+- Read it with the quote character set to `"`. DuckDB guesses wrongly.
+
 ## Backups, not downloaded or tested
 
 - Kaggle `khandelwalmanas/daily-commodity-prices-india`: a copy of the data.gov.in data above.
