@@ -152,7 +152,9 @@ def _add_own_mandi_download(con: duckdb.DuckDBPyConnection, files: list[str]) ->
 def festivals(first_year: int, last_year: int) -> list[tuple[date, str]]:
     """The dates of each festival in FESTIVALS. Two can fall on one day."""
     calendar = holidays.India(
-        years=range(first_year, last_year + 1), categories=holidays.India.supported_categories
+        years=range(first_year, last_year + 1),
+        categories=holidays.India.supported_categories,
+        language="en_IN",  # otherwise the names follow the computer's own language
     )
     return sorted(
         (day, FESTIVALS[name])

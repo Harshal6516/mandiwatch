@@ -3,6 +3,8 @@ from datetime import date
 import pytest
 from conftest import city_row, mandi_row, state_row
 
+from mandiwatch import load
+
 FACTS = [
     ("fct_mandi_price_daily", "date_key", "market_key", "dim_market"),
     ("fct_wholesale_price_daily", "date_key", "state_key", "dim_state"),
@@ -80,13 +82,22 @@ def test_festival_dates(make_star):
     assert rows[date(2023, 8, 1)] is None
 
 
+@pytest.mark.parametrize("language", ["en_US", "hi_IN"])
+def test_festivals_do_not_depend_on_the_computers_language(monkeypatch, language):
+    # The holidays package translates names: a US computer says "Diwali", not "Diwali (Deepavali)".
+    expected = load.festivals(2023, 2023)
+    monkeypatch.setenv("LANGUAGE", language)
+    assert load.festivals(2023, 2023) == expected
+    assert {name for _, name in expected} == set(load.FESTIVALS.values())
+
+
 def test_each_festival_falls_in_every_full_year(make_star):
     con = make_star(retail=[state_row("2024-12-31", 40)])
     counts = con.sql(
         "select festival, count(distinct year) from seed_festival"
         " where year between 2015 and 2024 group by 1"
     ).fetchall()
-    assert len(counts) >= 8
+    assert {name for name, _ in counts} == set(load.FESTIVALS.values())
     assert {years for _, years in counts} == {10}
 
 
