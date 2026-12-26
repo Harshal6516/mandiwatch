@@ -170,6 +170,18 @@ The median over city-months with at least 5 mandi days. An own mandi is in the c
 | rice | 89.2% | 88.8% | 12 | 7 | 961 | 26.6% |
 | wheat | 86.3% | 86.9% | 16 | 13 | 1,451 | 6.5% |
 
+### Page 1: Does the mandi share hold in every year?
+
+The same share of the shop price, all matches, year by year.
+
+| Commodity | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tomato | 58% | 51% | 55% | 53% | 59% | 59% | 55% | 56% | 51% |
+| onion | 65% | 53% | 63% | 58% | 63% | 60% | 64% | 56% | 55% |
+| potato | 54% | 60% | 44% | 65% | 56% | 67% | 56% | 60% | 52% |
+| rice | 100% | 103% | 93% | 88% | 89% | 89% | 82% | 79% | 77% |
+| wheat | 89% | 91% | 87% | 89% | 88% | 83% | 81% | 83% | 83% |
+
 ### Page 1: wholesale price as a share of the shop price, by state
 
 | Commodity | All days | Without suspect days | States | State-months |
@@ -194,6 +206,16 @@ The median over city-months with at least 5 mandi days. An own mandi is in the c
 | potato | 57.5% | 73.9% | 19 | 1,810 |
 | rice | 91.0% | 88.9% | 14 | 801 |
 | wheat | 84.9% | 89.3% | 10 | 821 |
+
+### Page 1: how much of the gap comes after wholesale
+
+The rupees between the wholesale and shop price, as a share of the rupees between the mandi and shop price. Rice and wheat are left out: their mandi and wholesale prices are too close to split the gap.
+
+| Commodity | All years | 2015 to 2018 | 2019 to 2023 |
+| --- | --- | --- | --- |
+| tomato | 68% | 62% | 72% |
+| onion | 64% | 67% | 62% |
+| potato | 68% | 65% | 71% |
 
 ### Page 2: how many days shops take to follow
 
@@ -262,12 +284,26 @@ Shares passed on are in rupees.
 | urad | July | 98 | 5 of 6 | November | 101 | 5 of 6 | no |
 | masoor | March | 97 | 6 of 7 | September | 101 | 5 of 6 | no |
 | gram | March | 98 | 6 of 8 | November | 102 | 7 of 8 | no |
+
+### Page 3: how many cities share the season
+
+Cities below normal in the food's cheapest month, and above normal in its dearest. Only foods with a real season.
+
+| Commodity | Below normal, cheapest month | Above normal, dearest month |
+| --- | --- | --- |
+| tomato | 54 of 54 | 51 of 54 |
+| onion | 54 of 54 | 54 of 54 |
+| potato | 53 of 54 | 54 of 54 |
 <!-- stage2:end -->
 
 ### How to read these numbers
 
 These notes describe the run of 26 Dec 2026.
 
+- **Steady: the mandi price of tomato, onion and potato is a little over half of the shop price.**
+  By year it is 51% to 59% for tomato, 53% to 65% for onion and 44% to 67% for potato. About
+  two-thirds of the gap comes after wholesale: 62% to 72% in both periods.
+- **Steady: tomato, onion and potato have a season.** At least 51 of 54 cities agree on each month.
 - **Steady: shops follow the mandi by 10 to 14 days.** All six settings agree. Potato is the least
   certain, with a weak match (0.35) and a wide range in 2015 to 2018.
 - **Steady: government wholesale and shop prices move on the same day.** The same department
@@ -277,5 +313,5 @@ These notes describe the run of 26 Dec 2026.
 - **Not steady: "shops raise prices fast and cut them slowly".** All three foods change sides
   between settings. For onion a rise is passed on more in five of the six.
 - **Rice is weak on page 1.** Its mandi price is above the shop price in 26.6% of city-months, so
-  the varieties probably differ.
+  the varieties probably differ. Its share also falls from 100% in 2015 to 77% in 2023.
 - **None of this is what farmers receive.** A mandi price is what a buyer paid at the market.

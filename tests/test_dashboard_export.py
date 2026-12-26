@@ -109,6 +109,36 @@ def test_report_has_a_section_per_page(con):
     assert "| onion | mandi | 10 | 10 to 10 |" in text
 
 
+def test_report_shows_the_mandi_share_of_each_year(con):
+    # One city-month in 2015 and one added in 2016. No other year has prices.
+    con.execute("UPDATE mart_city_month SET mandi_share = 0.4")
+    con.execute("""
+        INSERT INTO mart_city_month BY NAME
+        SELECT * REPLACE (month_key + INTERVAL 1 YEAR AS month_key, 0.6 AS mandi_share)
+        FROM mart_city_month
+    """)
+    assert "| onion | 40% | 60% |" + " none |" * 7 in report.stage2(con)
+
+
+def test_report_shows_how_much_of_the_gap_comes_after_wholesale(con):
+    con.execute("UPDATE mart_three_levels SET mandi_per_kg=10, wholesale_per_kg=14, shop_per_kg=20")
+    assert "| onion | 60% | 60% | none |" in report.stage2(con)
+
+
+def test_report_counts_the_cities_that_share_the_season(con):
+    # Every made-up city is dear in the same month, then one of them is not.
+    dearest = "(SELECT arg_max(month, season_index) FROM mart_season WHERE commodity_key = 2)"
+    cities = con.sql("select count(distinct city_key) from mart_season_city").fetchall()[0][0]
+    con.execute("UPDATE mart_season SET is_seasonal = true")
+    con.execute("UPDATE mart_season_city SET season_index = 90")
+    con.execute(f"UPDATE mart_season_city SET season_index = 110 WHERE month = {dearest}")
+    con.execute(f"""
+        UPDATE mart_season_city SET season_index = 100 WHERE month = {dearest}
+        AND city_key = (SELECT min(city_key) FROM mart_season_city)
+    """)
+    assert f"| onion | {cities} of {cities} | {cities - 1} of {cities} |" in report.stage2(con)
+
+
 def test_stage2_report_leaves_stage1_alone(con, tmp_path):
     path = tmp_path / "RESULTS.md"
     first = f"{report.START}\nstage one\n{report.END}\n"

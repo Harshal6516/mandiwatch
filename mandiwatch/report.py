@@ -298,6 +298,17 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
         FROM mart_reaction_check WHERE day_offset = 42
         GROUP BY setting, commodity_key
     """
+    years = range(2015, 2024)
+    share_of_year = "median(mandi_share) FILTER (year(month_key) = {})"
+    by_year = ", ".join(f"COALESCE({percent(share_of_year.format(y))}, 'none')" for y in years)
+    after_wholesale = (
+        "sum(shop_per_kg - wholesale_per_kg) FILTER ({0})"
+        " / sum(shop_per_kg - mandi_per_kg) FILTER ({0})"
+    )
+    gap_by_period = ", ".join(
+        f"COALESCE({percent('(' + after_wholesale.format(period) + ')')}, 'none')"
+        for period in ("true", "year(month_key) <= 2018", "year(month_key) >= 2019")
+    )
     return "\n\n".join(
         [
             "Produced by `uv run python -m mandiwatch.marts`.",
@@ -316,6 +327,16 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
                     count(DISTINCT city_key) FILTER (match = 'city'),
                     count(*),
                     printf('%.1f%%', 100 * avg((mandi_share > 1)::INTEGER))
+                FROM mart_city_month JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 1: Does the mandi share hold in every year?",
+            "The same share of the shop price, all matches, year by year.",
+            table(
+                "Commodity | " + " | ".join(str(year) for year in years),
+                f"""
+                SELECT commodity, {by_year}
                 FROM mart_city_month JOIN dim_commodity USING (commodity_key)
                 GROUP BY commodity_key, commodity ORDER BY commodity_key
                 """,
@@ -342,6 +363,19 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
                     printf('%.1f%%', 100 * median(wholesale_per_kg / shop_per_kg)),
                     count(DISTINCT state_key), count(*)
                 FROM mart_three_levels JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 1: how much of the gap comes after wholesale",
+            "The rupees between the wholesale and shop price, as a share of the rupees between the"
+            " mandi and shop price. Rice and wheat are left out: their mandi and wholesale prices"
+            " are too close to split the gap.",
+            table(
+                "Commodity | All years | 2015 to 2018 | 2019 to 2023",
+                f"""
+                SELECT commodity, {gap_by_period}
+                FROM mart_three_levels JOIN dim_commodity USING (commodity_key)
+                WHERE commodity IN ('tomato', 'onion', 'potato')
                 GROUP BY commodity_key, commodity ORDER BY commodity_key
                 """,
             ),
@@ -419,6 +453,27 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
                     arg_max(years_above_normal || ' of ' || years, season_index),
                     CASE WHEN any_value(is_seasonal) THEN 'yes' ELSE 'no' END
                 FROM mart_season JOIN dim_commodity USING (commodity_key)
+                GROUP BY commodity_key, commodity ORDER BY commodity_key
+                """,
+            ),
+            "### Page 3: how many cities share the season",
+            "Cities below normal in the food's cheapest month, and above normal in its dearest."
+            " Only foods with a real season.",
+            table(
+                "Commodity | Below normal, cheapest month | Above normal, dearest month",
+                """
+                WITH food AS (
+                    SELECT commodity_key, arg_min(month, season_index) AS cheapest,
+                        arg_max(month, season_index) AS dearest
+                    FROM mart_season WHERE is_seasonal GROUP BY commodity_key
+                )
+                SELECT commodity,
+                    count(*) FILTER (month = cheapest AND season_index < 100) || ' of '
+                        || count(*) FILTER (month = cheapest),
+                    count(*) FILTER (month = dearest AND season_index > 100) || ' of '
+                        || count(*) FILTER (month = dearest)
+                FROM mart_season_city JOIN food USING (commodity_key)
+                JOIN dim_commodity USING (commodity_key)
                 GROUP BY commodity_key, commodity ORDER BY commodity_key
                 """,
             ),

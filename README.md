@@ -4,8 +4,38 @@ India's food prices at three levels in one clean, tested database: the **mandi**
 **wholesale** trade and the **shop**. It covers tomato, onion, potato, rice, wheat, tur, moong,
 urad, masoor and gram from 2015.
 
-**Status:** Stage 1 (data) and the dashboard's tables are built. The Power BI pages and a price-jump
-forecast come next.
+## 3 findings
+
+These use prices from 2015 to 2023.
+
+1. **For tomato, onion and potato, the farm-market price is a little over half of the shop price.**
+   It is 56% for tomato, 60% for onion and 58% for potato, against 86% for wheat. About two-thirds
+   of the vegetable gap appears after the wholesale stage.
+2. **Shops follow the farm market about 10 to 12 days later.** The best match is 10 days for onion,
+   11 for tomato and 12 for potato. Potato is the least certain.
+3. **Only three of the ten foods have a real price season.** Tomato is usually cheapest in March and
+   dearest in July, onion cheapest in April and dearest in November, and potato cheapest in March
+   and dearest in November. Onion is 28% below normal in April and 24% above in November. Rice,
+   wheat and the pulses barely change.
+
+## 3 recommendations
+
+1. **Government price teams: study the step from wholesale to shop first, starting with vegetables.**
+   Collect transport, waste, rent and margin costs for that step.
+   *Limit: the gap is not profit. This data has no costs, so it cannot say why the gap exists.*
+2. **City price-monitoring teams: use a jump in the mandi price as an early warning.** When tomato or
+   onion rises 25% or more in two weeks, check supply that week, before shops catch up.
+   *Limit: it says when shops tend to move, not by how much, and it has not been tested as an alarm
+   on new data.*
+3. **Managers of onion stocks: buy around April to June and release from October to December.** Those
+   are the months when shop prices are usually lowest and highest.
+   *Limit: storage costs and spoilage are not in this data, so it cannot show that storing pays.*
+
+[RESULTS.md](RESULTS.md) has the evidence for each one, and the ideas that did not hold up.
+
+**Status:** the data and a three-page Power BI dashboard are built. A price-jump forecast comes next.
+
+## The data
 
 | Prices | Level of detail | Dates | Rows kept |
 |---|---|---|---|
