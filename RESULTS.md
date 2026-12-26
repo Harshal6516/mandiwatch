@@ -147,3 +147,130 @@ These notes describe the build of 26 Dec 2026. I read a sample of rejected rows 
   wholesale tomato in January 2015. The rule accepts a new level once it lasts.
 - **Doubtful prices still kept.** 38 Patti tomato prices from 1 May to 13 June 2026 sit in the slide.
   5 mandi prices are over 200 rupees per kg, 3 of them rice in Najafgarh in November 2025.
+
+## Stage 2: the dashboard tables
+
+<!-- stage2:start -->
+Produced by `uv run python -m mandiwatch.marts`.
+
+### Page 1: mandi price as a share of the shop price, by city
+
+The median over city-months with at least 5 mandi days. An own mandi is in the city. Otherwise a mandi in the same district stands in.
+
+| Commodity | All matches | Own mandi only | Cities | Cities with own mandi | City-months | City-months with the mandi above the shop |
+| --- | --- | --- | --- | --- | --- | --- |
+| tomato | 55.7% | 50.8% | 37 | 25 | 3,173 | 6.6% |
+| onion | 59.9% | 56.9% | 38 | 28 | 3,195 | 5.5% |
+| potato | 58.0% | 55.0% | 40 | 27 | 3,613 | 4.0% |
+| rice | 89.2% | 88.8% | 12 | 7 | 961 | 26.6% |
+| wheat | 86.3% | 86.9% | 16 | 13 | 1,451 | 6.5% |
+
+### Page 1: wholesale price as a share of the shop price, by state
+
+| Commodity | All days | Without suspect days | States | State-months |
+| --- | --- | --- | --- | --- |
+| tomato | 78.1% | 77.9% | 34 | 3,042 |
+| onion | 78.9% | 78.6% | 34 | 3,090 |
+| potato | 75.8% | 75.7% | 34 | 3,096 |
+| rice | 89.4% | 89.4% | 34 | 3,110 |
+| wheat | 89.3% | 89.3% | 33 | 2,785 |
+| tur | 92.1% | 92.0% | 34 | 3,027 |
+| moong | 91.7% | 91.7% | 34 | 3,095 |
+| urad | 91.9% | 91.9% | 34 | 3,070 |
+| masoor | 91.0% | 91.0% | 34 | 3,101 |
+| gram | 90.7% | 90.7% | 34 | 3,076 |
+
+### Page 1: all three prices on the same days
+
+| Commodity | Mandi, share of shop | Wholesale, share of shop | States | State-months |
+| --- | --- | --- | --- | --- |
+| tomato | 54.6% | 75.9% | 18 | 1,700 |
+| onion | 60.0% | 77.4% | 18 | 1,716 |
+| potato | 57.5% | 73.9% | 19 | 1,810 |
+| rice | 91.0% | 88.9% | 14 | 801 |
+| wheat | 84.9% | 89.3% | 10 | 821 |
+
+### Page 2: how many days shops take to follow
+
+The delay at which 14-day price changes match the shop's best. The range covers 90% of 1,000 resamples of the states. A score of 1 is a perfect match.
+
+| Commodity | Compared with | Days | Range | Match score | Score on the same day |
+| --- | --- | --- | --- | --- | --- |
+| tomato | mandi | 11 | 9 to 12 | 0.63 | 0.40 |
+| onion | mandi | 10 | 9 to 11 | 0.51 | 0.35 |
+| potato | mandi | 12 | 9 to 13 | 0.35 | 0.26 |
+| tomato | wholesale | 0 | 0 to 0 | 0.68 | 0.68 |
+| onion | wholesale | 0 | 0 to 0 | 0.69 | 0.69 |
+| potato | wholesale | 0 | 0 to 0 | 0.54 | 0.54 |
+
+### Page 2: what shops do after a big move at the mandi
+
+A big move is a mandi price 25% up, or 20% down, on 14 days earlier. Changes are medians, 42 days after the move is seen, against 14 days before it. The mandi price is lower than the shop price, so an equal change in rupees is a smaller percentage for the shop. The rupee columns are the fair measure of what is passed on.
+
+| Commodity | Move | Mandi change | Shop change | Passed on by day 42, in percent | In rupees: by day 14 | By day 28 | By day 42 | Moves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tomato | rise | +67% | +13% | 20% | 12% | 49% | 42% | 216 |
+| tomato | fall | -42% | -15% | 35% | 21% | 53% | 54% | 245 |
+| onion | rise | +44% | +18% | 41% | 35% | 74% | 70% | 174 |
+| onion | fall | -29% | -8% | 30% | 17% | 40% | 48% | 142 |
+| potato | rise | +38% | +10% | 27% | 22% | 30% | 61% | 121 |
+| potato | fall | -27% | -9% | 34% | 11% | 48% | 54% | 106 |
+
+### Page 2: Would other limits change the answer?
+
+Shares passed on are in rupees.
+
+| Setting | Commodity | Days after mandi | Range | Days after wholesale | Rise passed on by day 42 | Fall passed on by day 42 | Rises | Falls |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| main | tomato | 11 | 9 to 12 | 0 | 42% | 54% | 216 | 245 |
+| 2015 to 2018 | tomato | 10 | 9 to 11 | 0 | 40% | 63% | 65 | 86 |
+| 2019 to 2023 | tomato | 11 | 9 to 12 | 0 | 63% | 46% | 144 | 157 |
+| moves of 15% | tomato | 11 | 9 to 12 | 0 | 33% | 11% | 220 | 234 |
+| moves of 35% | tomato | 11 | 9 to 12 | 0 | 70% | 62% | 195 | 224 |
+| without suspect days | tomato | 11 | 10 to 12 | 0 | 42% | 59% | 178 | 197 |
+| main | onion | 10 | 9 to 11 | 0 | 70% | 48% | 174 | 142 |
+| 2015 to 2018 | onion | 11 | 8 to 13 | 0 | 68% | 28% | 66 | 51 |
+| 2019 to 2023 | onion | 10 | 9 to 11 | 0 | 86% | 63% | 108 | 90 |
+| moves of 15% | onion | 10 | 9 to 11 | 0 | 40% | 30% | 209 | 205 |
+| moves of 35% | onion | 10 | 9 to 11 | 0 | 97% | 71% | 108 | 95 |
+| without suspect days | onion | 11 | 10 to 11 | 0 | 54% | 53% | 144 | 109 |
+| main | potato | 12 | 9 to 13 | 0 | 61% | 54% | 121 | 106 |
+| 2015 to 2018 | potato | 13 | 5 to 22 | 0 | 27% | 63% | 42 | 33 |
+| 2019 to 2023 | potato | 11 | 9 to 13 | 0 | 63% | 50% | 78 | 69 |
+| moves of 15% | potato | 12 | 9 to 13 | 0 | 71% | 50% | 193 | 147 |
+| moves of 35% | potato | 12 | 9 to 13 | 0 | 57% | 70% | 61 | 63 |
+| without suspect days | potato | 14 | 9 to 14 | 0 | 62% | 47% | 119 | 102 |
+
+### Page 3: the cheapest and dearest month of each food
+
+100 is the average of the 12 months around it in the same place. A real season needs 10 points between the two months, and both to hold in at least 80% of years.
+
+| Commodity | Cheapest month | Index | Years below normal | Dearest month | Index | Years above normal | Real season |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tomato | March | 62 | 7 of 7 | July | 140 | 6 of 7 | yes |
+| onion | April | 72 | 6 of 6 | November | 124 | 6 of 6 | yes |
+| potato | March | 82 | 7 of 7 | November | 112 | 7 of 7 | yes |
+| rice | March | 100 | 5 of 7 | July | 100 | 4 of 7 | no |
+| wheat | October | 99 | 4 of 6 | February | 101 | 5 of 7 | no |
+| tur | June | 96 | 5 of 7 | October | 105 | 6 of 6 | no |
+| moong | September | 97 | 5 of 6 | May | 102 | 5 of 6 | no |
+| urad | July | 98 | 5 of 6 | November | 101 | 5 of 6 | no |
+| masoor | March | 97 | 6 of 7 | September | 101 | 5 of 6 | no |
+| gram | March | 98 | 6 of 8 | November | 102 | 7 of 8 | no |
+<!-- stage2:end -->
+
+### How to read these numbers
+
+These notes describe the run of 26 Dec 2026.
+
+- **Steady: shops follow the mandi by 10 to 14 days.** All six settings agree. Potato is the least
+  certain, with a weak match (0.35) and a wide range in 2015 to 2018.
+- **Steady: government wholesale and shop prices move on the same day.** The same department
+  reports both, so this may say more about reporting than about trade.
+- **Not steady: how much is passed on.** In rupees it is 42% to 70% by day 42 with the main limits,
+  but 11% to 97% across all settings. It is not used as a headline.
+- **Not steady: "shops raise prices fast and cut them slowly".** For onion a rise is passed on more
+  than a fall in every setting, though by 1 point in one of them. Tomato and potato change sides.
+- **Rice is weak on page 1.** Its mandi price is above the shop price in 26.6% of city-months, so
+  the varieties probably differ.
+- **None of this is what farmers receive.** A mandi price is what a buyer paid at the market.

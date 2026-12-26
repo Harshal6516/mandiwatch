@@ -4,7 +4,8 @@ India's food prices at three levels in one clean, tested database: the **mandi**
 **wholesale** trade and the **shop**. It covers tomato, onion, potato, rice, wheat, tur, moong,
 urad, masoor and gram from 2015.
 
-**Status:** Stage 1 (data) is built. A Power BI dashboard and a price-jump forecast come next.
+**Status:** Stage 1 (data) and the dashboard's tables are built. The Power BI pages and a price-jump
+forecast come next.
 
 | Prices | Level of detail | Dates | Rows kept |
 |---|---|---|---|
@@ -26,11 +27,12 @@ uv run python -m mandiwatch.idp       # state prices
 uv run python -m mandiwatch.wfp       # city prices
 uv run python -m mandiwatch.kaggle    # mandi prices, about 439 MB
 uv run python -m mandiwatch.build
+uv run python -m mandiwatch.marts     # the dashboard's tables
 ```
 
-The last command takes about a minute. It builds a new `data/mandiwatch.duckdb`, checks it, and
+`mandiwatch.build` takes about a minute. It builds a new `data/mandiwatch.duckdb`, checks it, and
 only then replaces the old one. If a download is unfinished, it stops and says what is missing.
-It also updates the measured part of `RESULTS.md`. The notes below that part describe the original
+Both `build` and `marts` update their measured part of `RESULTS.md`. The notes below that part describe the original
 build.
 
 Built this way, mandi prices end on 20 April 2026. The numbers above also include a fill from
