@@ -11,13 +11,14 @@ SEEDS_DIR = ROOT / "seeds"
 
 START_DATE = date(2015, 1, 1)
 MANDI_STATES = [
-    "Delhi",
+    "NCT of Delhi",
     "Gujarat",
     "Karnataka",
     "Madhya Pradesh",
     "Maharashtra",
     "Punjab",
     "Rajasthan",
+    "Tamil Nadu",
     "Telangana",
     "Uttar Pradesh",
     "West Bengal",

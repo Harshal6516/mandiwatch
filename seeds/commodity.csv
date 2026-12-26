@@ -1,11 +1,11 @@
-commodity_key,commodity,idp_name,wfp_name,ceda_name,ceda_id,mandi_form,retail_form,mandi_like_for_like
-1,tomato,Tomato,Tomatoes,,,,fresh,true
-2,onion,Onion,Onions,,,,fresh,true
-3,potato,Potato,Potatoes,,,,fresh,true
-4,rice,Rice,Rice,,,,milled,true
-5,wheat,Wheat,Wheat,,,,grain,true
-6,tur,Tur/Arhar Dal,Lentils,,,,split dal,false
-7,moong,Moong Dal,Lentils (moong),,,,split dal,false
-8,urad,Urad Dal,Lentils (urad),,,,split dal,false
-9,masoor,Masoor Dal,Lentils (masur),,,,split dal,false
-10,gram,Gram Dal,,,,,split dal,false
+commodity_key,commodity,idp_name,wfp_name,gov_name,mandi_form,retail_form,mandi_like_for_like
+1,tomato,Tomato,Tomatoes,Tomato,fresh,fresh,true
+2,onion,Onion,Onions,Onion,fresh,fresh,true
+3,potato,Potato,Potatoes,Potato,fresh,fresh,true
+4,rice,Rice,Rice,Rice,milled,milled,true
+5,wheat,Wheat,Wheat,Wheat,grain,grain,true
+6,tur,Tur/Arhar Dal,Lentils,Arhar (Tur/Red Gram)(Whole),whole,split dal,false
+7,moong,Moong Dal,Lentils (moong),Green Gram (Moong)(Whole),whole,split dal,false
+8,urad,Urad Dal,Lentils (urad),Black Gram (Urd Beans)(Whole),whole,split dal,false
+9,masoor,Masoor Dal,Lentils (masur),Lentil (Masur)(Whole),whole,split dal,false
+10,gram,Gram Dal,,Bengal Gram(Gram)(Whole),whole,split dal,false
