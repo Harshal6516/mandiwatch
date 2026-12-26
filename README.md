@@ -33,6 +33,25 @@ These use prices from 2015 to 2023.
 
 [RESULTS.md](RESULTS.md) has the evidence for each one, and the ideas that did not hold up.
 
+## The dashboard
+
+Three Power BI pages, shown here for onion.
+
+**1. Farm market to shop.** How much the price grows at each step.
+
+![Page 1: onion costs 14.2 rupees per kg at the mandi, 17.9 at wholesale and 24.3 in shops, with the mandi share of the shop price for each city](dashboard/screenshots/page-1-farm-market-to-shop.png)
+
+This page shows 56.9% for onion, not 60%, because it opens with only the cities that have their own
+mandi. The 60% also counts cities matched to a mandi in the same district.
+
+**2. How fast shops react.** What shop prices do after the mandi price moves.
+
+![Page 2: onion shop prices follow the mandi after 10 days, with lines after big rises and big falls](dashboard/screenshots/page-2-how-fast-shops-react.png)
+
+**3. When food gets expensive.** Each food's cheap and dear months.
+
+![Page 3: a price calendar of ten foods by month, where only tomato, onion and potato change much](dashboard/screenshots/page-3-when-food-gets-expensive.png)
+
 **Status:** the data and a three-page Power BI dashboard are built. A price-jump forecast comes next.
 
 ## The data
