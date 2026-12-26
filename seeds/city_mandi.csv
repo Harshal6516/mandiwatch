@@ -1,0 +1,144 @@
+city,commodity,state,mandi,match,days
+Ahmedabad,Tomato,Gujarat,Ahmedabad,city,20
+Rajkot,Tomato,Gujarat,Rajkot(Veg.Sub Yard),city,15
+Bengaluru,Tomato,Karnataka,"Binny Mill (F&V), Bangalore",city,20
+Bhopal,Tomato,Madhya Pradesh,Bhopal(F&V),city,27
+Gwalior,Tomato,Madhya Pradesh,Lashkar(F&V),city,31
+Indore,Tomato,Madhya Pradesh,Indore(F&V),city,21
+Jabalpur,Tomato,Madhya Pradesh,Jabalpur(F&V),city,29
+Nagpur,Tomato,Maharashtra,Nagpur,city,21
+Delhi,Tomato,NCT of Delhi,Azadpur,city,22
+Amritsar,Tomato,Punjab,Amritsar(Amritsar Mewa Mandi),city,25
+Bathinda,Tomato,Punjab,Bathinda,city,20
+Ludhiana,Tomato,Punjab,Sahnewal,district,24
+Jaipur,Tomato,Rajasthan,Chomu (F&V),district,25
+Jodhpur,Tomato,Rajasthan,Jodhpur(F&V)(Paota),city,24
+Kota,Tomato,Rajasthan,Kota (F&V),city,17
+Hyderabad,Tomato,Telangana,Bowenpally,district,28
+Agra,Tomato,Uttar Pradesh,Agra,city,20
+Kanpur,Tomato,Uttar Pradesh,Kanpur(Grain),city,19
+Lucknow,Tomato,Uttar Pradesh,Lucknow,city,22
+Varanasi,Tomato,Uttar Pradesh,Varanasi(F&V),city,17
+Kolkata,Tomato,West Bengal,Sealdah Koley Market,district,35
+Siliguri,Tomato,West Bengal,Siliguri,city,20
+Chandigarh,Tomato,Chandigarh,Chandigarh(Grain/Fruit),city,18
+Gurgaon,Tomato,Haryana,Gurgaon,city,31
+Hisar,Tomato,Haryana,Barwala(Hisar),district,26
+Karnal,Tomato,Haryana,Gharaunda,district,24
+Panchkula,Tomato,Haryana,Barwala,district,34
+Mandi,Tomato,Himachal Pradesh,Mandi(Mandi),city,13
+Shimla,Tomato,Himachal Pradesh,Shimla,city,12
+Ranchi,Tomato,Jharkhand,Khunti,district,17
+Ernakulam,Tomato,Kerala,Perumbavoor,district,23
+Kozhikode,Tomato,Kerala,Palayam,city,21
+T.Puram,Tomato,Kerala,Chala,city,18
+Cuttack,Tomato,Odisha,Kendupatna,district,15
+Bhubaneshwar,Tomato,Odisha,Balugaon,district,16
+Agartala,Tomato,Tripura,Champaknagar,district,15
+Dehradun,Tomato,Uttrakhand,Dehradoon,city,25
+Ahmedabad,Onion,Gujarat,Ahmedabad(Chimanbhai Patal Market Vasana),city,18
+Rajkot,Onion,Gujarat,Rajkot(Veg.Sub Yard),city,14
+Bengaluru,Onion,Karnataka,Bangalore,city,21
+Dharwad,Onion,Karnataka,Hubli (Amaragol),city,19
+Bhopal,Onion,Madhya Pradesh,Bhopal(F&V),city,27
+Gwalior,Onion,Madhya Pradesh,Lashkar(F&V),city,31
+Indore,Onion,Madhya Pradesh,Indore(F&V),city,18
+Jabalpur,Onion,Madhya Pradesh,Jabalpur(F&V),city,24
+Mumbai,Onion,Maharashtra,Vashi New Mumbai,city,19
+Nagpur,Onion,Maharashtra,Nagpur,city,16
+Delhi,Onion,NCT of Delhi,Azadpur,city,16
+Amritsar,Onion,Punjab,Amritsar(Amritsar Mewa Mandi),city,25
+Bathinda,Onion,Punjab,Bathinda,city,22
+Ludhiana,Onion,Punjab,Samrala,district,25
+Jaipur,Onion,Rajasthan,Jaipur (F&V),city,12
+Jodhpur,Onion,Rajasthan,Jodhpur (F&V),city,23
+Kota,Onion,Rajasthan,Kota (F&V),city,16
+Hyderabad,Onion,Telangana,Gudimalkapur,district,29
+Agra,Onion,Uttar Pradesh,Agra,city,20
+Kanpur,Onion,Uttar Pradesh,Kanpur(Grain),city,20
+Lucknow,Onion,Uttar Pradesh,Lucknow,city,23
+Varanasi,Onion,Uttar Pradesh,Varanasi(F&V),city,19
+Kolkata,Onion,West Bengal,Bara Bazar (Posta Bazar),district,21
+Siliguri,Onion,West Bengal,Siliguri,city,22
+Chandigarh,Onion,Chandigarh,Chandigarh(Grain/Fruit),city,17
+Panaji,Onion,Goa,Mapusa,district,25
+Gurgaon,Onion,Haryana,Gurgaon,city,32
+Hisar,Onion,Haryana,Barwala(Hisar),district,27
+Karnal,Onion,Haryana,Asandh,district,18
+Panchkula,Onion,Haryana,"New Grain Market , Panchkula",city,12
+Mandi,Onion,Himachal Pradesh,Mandi(Mandi),city,13
+Ranchi,Onion,Jharkhand,Khunti,district,18
+Ernakulam,Onion,Kerala,Perumbavoor,district,23
+Kozhikode,Onion,Kerala,Palayam,city,22
+T.Puram,Onion,Kerala,Chala,city,19
+Cuttack,Onion,Odisha,Kendupatna,district,14
+Bhubaneshwar,Onion,Odisha,Balugaon,district,16
+Dehradun,Onion,Uttrakhand,Dehradoon,city,25
+Ahmedabad,Potato,Gujarat,Ahmedabad(Chimanbhai Patal Market Vasana),city,20
+Rajkot,Potato,Gujarat,Rajkot(Veg.Sub Yard),city,16
+Bengaluru,Potato,Karnataka,Bangalore,city,21
+Dharwad,Potato,Karnataka,Hubli (Amaragol),city,18
+Bhopal,Potato,Madhya Pradesh,Bhopal(F&V),city,29
+Gwalior,Potato,Madhya Pradesh,Lashkar(F&V),city,31
+Indore,Potato,Madhya Pradesh,Indore(F&V),city,19
+Jabalpur,Potato,Madhya Pradesh,Jabalpur(F&V),city,29
+Mumbai,Potato,Maharashtra,Vashi New Mumbai,city,19
+Nagpur,Potato,Maharashtra,Nagpur,city,16
+Delhi,Potato,NCT of Delhi,Azadpur,city,21
+Amritsar,Potato,Punjab,Amritsar(Amritsar Mewa Mandi),city,25
+Bathinda,Potato,Punjab,Bathinda,city,20
+Ludhiana,Potato,Punjab,Sahnewal,district,26
+Jaipur,Potato,Rajasthan,Chomu (F&V),district,23
+Jodhpur,Potato,Rajasthan,Jodhpur (F&V),city,23
+Kota,Potato,Rajasthan,Kota (F&V),city,19
+Hyderabad,Potato,Telangana,Gudimalkapur,district,30
+Agra,Potato,Uttar Pradesh,Agra,city,20
+Kanpur,Potato,Uttar Pradesh,Kanpur(Grain),city,21
+Lucknow,Potato,Uttar Pradesh,Lucknow,city,23
+Varanasi,Potato,Uttar Pradesh,Varanasi(F&V),city,19
+Kolkata,Potato,West Bengal,Bara Bazar (Posta Bazar),district,21
+Siliguri,Potato,West Bengal,Siliguri,city,22
+Chandigarh,Potato,Chandigarh,Chandigarh(Grain/Fruit),city,17
+Panaji,Potato,Goa,Mapusa,district,24
+Gurgaon,Potato,Haryana,Gurgaon,city,32
+Hisar,Potato,Haryana,Barwala(Hisar),district,27
+Karnal,Potato,Haryana,Gharaunda,district,26
+Panchkula,Potato,Haryana,Barwala,district,35
+Mandi,Potato,Himachal Pradesh,Mandi(Mandi),city,13
+Shimla,Potato,Himachal Pradesh,Shimla,city,15
+Ranchi,Potato,Jharkhand,Khunti,district,16
+Ernakulam,Potato,Kerala,Perumbavoor,district,24
+Kozhikode,Potato,Kerala,Palayam,city,22
+T.Puram,Potato,Kerala,Chala,city,19
+Cuttack,Potato,Odisha,Banki,district,18
+Bhubaneshwar,Potato,Odisha,Balugaon,district,17
+Agartala,Potato,Tripura,Champaknagar,district,22
+Dehradun,Potato,Uttrakhand,Dehradoon,city,28
+Bengaluru,Rice,Karnataka,Bangalore,city,20
+Agra,Rice,Uttar Pradesh,Agra,city,20
+Kanpur,Rice,Uttar Pradesh,Kanpur(Grain),city,20
+Lucknow,Rice,Uttar Pradesh,Lucknow,city,17
+Varanasi,Rice,Uttar Pradesh,Varanasi,city,24
+Kolkata,Rice,West Bengal,Sealdah Koley Market,district,32
+Siliguri,Rice,West Bengal,Siliguri,city,21
+Vijaywada,Rice,Andhra Pradesh,Divi,district,12
+Guwahati,Rice,Assam,P.O. Uparhali Guwahati,city,13
+Ranchi,Rice,Jharkhand,Khunti,district,17
+Ernakulam,Rice,Kerala,Ernakulam,district,14
+Agartala,Rice,Tripura,Champaknagar,district,14
+Rajkot,Wheat,Gujarat,Rajkot,city,15
+Bengaluru,Wheat,Karnataka,Bangalore,city,20
+Dharwad,Wheat,Karnataka,Hubli (Amaragol),city,12
+Bhopal,Wheat,Madhya Pradesh,Bhopal,city,16
+Gwalior,Wheat,Madhya Pradesh,Lashkar,city,22
+Indore,Wheat,Madhya Pradesh,Indore,city,19
+Jabalpur,Wheat,Madhya Pradesh,Jabalpur,city,15
+Mumbai,Wheat,Maharashtra,Mumbai,district,14
+Nagpur,Wheat,Maharashtra,Nagpur,city,18
+Delhi,Wheat,NCT of Delhi,Narela,district,16
+Jaipur,Wheat,Rajasthan,Chaksu,district,15
+Kota,Wheat,Rajasthan,Kota,city,20
+Agra,Wheat,Uttar Pradesh,Agra,city,20
+Kanpur,Wheat,Uttar Pradesh,Kanpur(Grain),city,20
+Lucknow,Wheat,Uttar Pradesh,Lucknow,city,20
+Varanasi,Wheat,Uttar Pradesh,Varanasi,city,24

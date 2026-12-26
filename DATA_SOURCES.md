@@ -20,6 +20,31 @@ Checked with `uv run python -m mandiwatch.probe_govdata` and a few extra timed r
 "APMC Lasalgaon " by 15 Oct 2026. On 3 Nov 2025 both the old and the new name are listed.
 Districts and states change too, such as "Ahilyanagar" and "Keralam". Delhi is "NCT of Delhi".
 
+### Mandi download, 26 Dec 2026: complete except for the paging fault below
+
+`uv run python -m mandiwatch.mandi`, then the same with `--cities`. 2,358,397 rows as downloaded.
+The state run alone reported 1,761,275 rows from 441 mandi and commodity pairs.
+
+- **Main mandis:** up to 5 per state and commodity, the ones with prices on the most of 36 sample
+  dates from 2015 to 2023. This measures regular reporting, not size. It ranked Lasalgaon 10th
+  in Maharashtra for onion, so Lasalgaon is added by hand.
+- **City mandis** (`seeds/city_mandi.csv`): the city's own mandi if it has prices on at least 12
+  of those dates, otherwise the most regular one in its district, otherwise none. Of 47 cities,
+  37 match for tomato, 38 onion, 40 potato, 12 rice and 16 wheat. Bhagalpur, Patna, Raipur,
+  Sambalpur and Shillong match for none. Mumbai has no tomato match.
+- **PAGING FAULT, NOT FIXED YET.** Answers of more than 5,000 rows take several pages, and the
+  server does not keep the same order between them. 73,053 rows arrived twice, always on
+  different pages, so about as many are missing. The row totals still matched, which hid it.
+  712 single-page downloads have no repeated row; the 162 longer ones hold 1,103,669 rows.
+- **Outage.** From about 12:13 IST the service answered "ok, 0 rows" to everything, then 502.
+  Those files were replaced, and an empty answer now has to pass a check with a known query.
+- **Tur, moong, urad and masoor have no rows** on the sample dates from 15 Nov 2025. Gram does.
+  A new commodity name is likely but not confirmed.
+- **Thin data:** milled rice in Punjab, Tamil Nadu, Delhi and Telangana (none in Madhya Pradesh),
+  and wheat in Punjab and Telangana. Tamil Nadu has no sampled tomato, onion or potato rows
+  before 2024. The chosen Madhya Pradesh mandis have no onion prices in 2024.
+- Prices are text in some rows and numbers in others, and one is "NA".
+
 ## CEDA Agmarknet API: checked 25 Dec 2026, not usable as the main source
 
 `https://api.ceda.ashoka.edu.in/v1/agmarknet`, free for non-commercial use with credit.
