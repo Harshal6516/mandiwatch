@@ -15,6 +15,18 @@ table mart_best_lag
 		formatString: 0
 		lineageTag: 4b81795f-2156-51d5-a26c-aaa3916b7b46
 
+	/// The delay as words for a card.
+	measure 'Delay after the mandi' = IF(ISBLANK([Days to react]), "Choose one food", [Days to react] & " days")
+		lineageTag: 59e4155f-77e5-5d75-b736-c83dec384223
+
+	/// The delay as words for a card.
+	measure 'Delay after wholesale' = SWITCH(TRUE(), ISBLANK([Days after wholesale]), "Choose one food", [Days after wholesale] = 0, "Same day", [Days after wholesale] & " days")
+		lineageTag: f0bed2a1-657c-5764-b955-053eb66d9e54
+
+	/// The range that holds in 90% of 1,000 resamples, as words for a card.
+	measure 'Delay note' = IF(ISBLANK([Days to react]), "Choose one food", "Likely range: " & [Days to react, range])
+		lineageTag: 86c526c4-c3f7-5c0c-ada7-81013645cf2e
+
 	column commodity_key
 		dataType: int64
 		isHidden

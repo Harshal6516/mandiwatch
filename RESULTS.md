@@ -215,7 +215,7 @@ A big move is a mandi price 25% up, or 20% down, on 14 days earlier. Changes are
 | Commodity | Move | Mandi change | Shop change | Passed on by day 42, in percent | In rupees: by day 14 | By day 28 | By day 42 | Moves |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | tomato | rise | +67% | +13% | 20% | 12% | 49% | 42% | 216 |
-| tomato | fall | -42% | -15% | 35% | 21% | 53% | 54% | 245 |
+| tomato | fall | -42% | -15% | 35% | 21% | 53% | 55% | 245 |
 | onion | rise | +44% | +18% | 42% | 35% | 76% | 71% | 173 |
 | onion | fall | -29% | -9% | 30% | 17% | 44% | 50% | 143 |
 | potato | rise | +38% | +10% | 27% | 22% | 30% | 61% | 121 |
@@ -227,7 +227,7 @@ Shares passed on are in rupees.
 
 | Setting | Commodity | Days after mandi | Range | Days after wholesale | Rise passed on by day 42 | Fall passed on by day 42 | Rises | Falls |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| main | tomato | 11 | 9 to 12 | 0 | 42% | 54% | 216 | 245 |
+| main | tomato | 11 | 9 to 12 | 0 | 42% | 55% | 216 | 245 |
 | 2015 to 2018 | tomato | 10 | 9 to 11 | 0 | 40% | 63% | 65 | 86 |
 | 2019 to 2023 | tomato | 11 | 9 to 12 | 0 | 63% | 46% | 144 | 157 |
 | moves of 15% | tomato | 11 | 9 to 12 | 0 | 33% | 11% | 220 | 234 |
@@ -237,7 +237,7 @@ Shares passed on are in rupees.
 | 2015 to 2018 | onion | 11 | 8 to 13 | 0 | 65% | 30% | 65 | 51 |
 | 2019 to 2023 | onion | 10 | 9 to 11 | 0 | 86% | 65% | 108 | 91 |
 | moves of 15% | onion | 10 | 8 to 11 | 0 | 38% | 29% | 211 | 206 |
-| moves of 35% | onion | 10 | 8 to 11 | 0 | 97% | 67% | 107 | 95 |
+| moves of 35% | onion | 10 | 8 to 11 | 0 | 98% | 67% | 107 | 95 |
 | without suspect days | onion | 11 | 9 to 11 | 0 | 54% | 56% | 143 | 108 |
 | main | potato | 12 | 9 to 13 | 0 | 61% | 54% | 121 | 106 |
 | 2015 to 2018 | potato | 13 | 5 to 22 | 0 | 27% | 63% | 42 | 33 |
@@ -273,9 +273,9 @@ These notes describe the run of 26 Dec 2026.
 - **Steady: government wholesale and shop prices move on the same day.** The same department
   reports both, so this may say more about reporting than about trade.
 - **Not steady: how much is passed on.** In rupees it is 42% to 71% by day 42 with the main limits,
-  but 11% to 97% across all settings. It is not used as a headline.
-- **Not steady: "shops raise prices fast and cut them slowly".** All
-  three foods change sides between settings. For onion a rise is passed on more in five of the six.
+  but 11% to 98% across all settings. It is not used as a headline.
+- **Not steady: "shops raise prices fast and cut them slowly".** All three foods change sides
+  between settings. For onion a rise is passed on more in five of the six.
 - **Rice is weak on page 1.** Its mandi price is above the shop price in 26.6% of city-months, so
   the varieties probably differ.
 - **None of this is what farmers receive.** A mandi price is what a buyer paid at the market.

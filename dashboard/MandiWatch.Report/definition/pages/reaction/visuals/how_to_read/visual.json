@@ -1,0 +1,156 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "how_to_read",
+  "position": {
+    "x": 16,
+    "y": 556,
+    "z": 10000,
+    "height": 156,
+    "width": 1248,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "How sure this is. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "Shops followed the mandi by 10 to 14 days in all six ways this was tested. How much of a move reaches shops changed a lot between those tests, so treat it as a rough guide.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Do shops raise prices fast and cut them slowly? ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "The data does not settle it. Which one is passed on more depends on the way it is tested.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Why the lines look far apart. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "The mandi price is lower than the shop price, so the same change in rupees is a smaller percentage for the shop.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What this cannot tell you. ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "fontWeight": "bold",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "Following is not proof of cause: weather, for example, can move both prices. The same-day match with wholesale may only show that one department reports both.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5c5c5c"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

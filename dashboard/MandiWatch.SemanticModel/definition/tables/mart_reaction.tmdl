@@ -21,6 +21,28 @@ table mart_reaction
 		formatString: #,0
 		lineageTag: b866e57d-3891-5ce5-9355-52585ccea7ef
 
+	/// Share of a big mandi rise, in rupees, that reached the shop after 6 weeks. It varies with the limits used.
+	measure 'Rise passed on' = CALCULATE([Passed on after 6 weeks], mart_reaction[direction] = "rise")
+		formatString: 0%
+		lineageTag: 541b0b19-d7ba-5ff1-b36c-3a6759dd6626
+
+	/// Share of a big mandi fall, in rupees, that reached the shop after 6 weeks. It varies with the limits used.
+	measure 'Fall passed on' = CALCULATE([Passed on after 6 weeks], mart_reaction[direction] = "fall")
+		formatString: 0%
+		lineageTag: 29130a67-7bb3-5a87-8d98-b703d4fcd6af
+
+	/// The share passed on, as words for a card.
+	measure 'Passed on note' = IF(ISBLANK([Rise passed on]) || ISBLANK([Fall passed on]), "Choose one food", "Rises " & FORMAT([Rise passed on], "0%") & ", falls " & FORMAT([Fall passed on], "0%"))
+		lineageTag: 5f30f369-142f-5cc5-baad-e6ed6c3a0912
+
+	/// The subtitle of the rise chart.
+	measure 'Rise note' = "Typical change since 14 days before. Based on " & CALCULATE([Big moves], mart_reaction[direction] = "rise") & " such moves"
+		lineageTag: 598563db-a67c-5f96-8ca5-7de1f36f6c4b
+
+	/// The subtitle of the fall chart.
+	measure 'Fall note' = "Typical change since 14 days before. Based on " & CALCULATE([Big moves], mart_reaction[direction] = "fall") & " such moves"
+		lineageTag: 4310e18f-33c0-571a-86b9-0a54259662bb
+
 	column commodity_key
 		dataType: int64
 		isHidden

@@ -370,14 +370,14 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
             table(
                 "Commodity | Move | Mandi change | Shop change | Passed on by day 42, in percent"
                 " | In rupees: by day 14 | By day 28 | By day 42 | Moves",
-                """
+                f"""
                 SELECT commodity, direction,
                     printf('%+.0f%%', 100 * max(mandi_change) FILTER (day_offset = 42)),
                     printf('%+.0f%%', 100 * max(shop_change) FILTER (day_offset = 42)),
-                    printf('%.0f%%', 100 * max(passed_on) FILTER (day_offset = 42)),
-                    printf('%.0f%%', 100 * max(rupees_passed_on) FILTER (day_offset = 14)),
-                    printf('%.0f%%', 100 * max(rupees_passed_on) FILTER (day_offset = 28)),
-                    printf('%.0f%%', 100 * max(rupees_passed_on) FILTER (day_offset = 42)),
+                    {percent("max(passed_on) FILTER (day_offset = 42)")},
+                    {percent("max(rupees_passed_on) FILTER (day_offset = 14)")},
+                    {percent("max(rupees_passed_on) FILTER (day_offset = 28)")},
+                    {percent("max(rupees_passed_on) FILTER (day_offset = 42)")},
                     any_value(events)
                 FROM mart_reaction JOIN dim_commodity USING (commodity_key)
                 GROUP BY commodity_key, commodity, direction
@@ -392,8 +392,8 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
                 f"""
                 SELECT setting, commodity, mandi.best_lag_days, mandi.low || ' to ' || mandi.high,
                     shop.best_lag_days,
-                    COALESCE(printf('%.0f%%', 100 * rise), 'none'),
-                    COALESCE(printf('%.0f%%', 100 * fall), 'none'),
+                    COALESCE({percent("rise")}, 'none'),
+                    COALESCE({percent("fall")}, 'none'),
                     COALESCE(rises, 0), COALESCE(falls, 0)
                 FROM (FROM mart_lag_check WHERE source = 'mandi') AS mandi
                 JOIN (FROM mart_lag_check WHERE source = 'wholesale') AS shop
@@ -424,6 +424,11 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
             ),
         ]
     )
+
+
+def percent(share: str) -> str:
+    """SQL that writes a share as a whole percent, with exact halves rounded up as Power BI does."""
+    return f"printf('%.0f%%', round(round(100 * {share}, 6)))"
 
 
 def _text(value: object) -> str:

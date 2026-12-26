@@ -1,5 +1,6 @@
 """The command that builds, checks, exports and reports the dashboard tables."""
 
+import duckdb
 import pytest
 from conftest import city_row, mandi_row
 from test_reaction import rows, walk
@@ -123,3 +124,11 @@ def test_command_needs_the_stage_1_database(tmp_path):
     with pytest.raises(FileNotFoundError, match="mandiwatch.build"):
         marts.run(tmp_path / "none.duckdb", tmp_path / "out", tmp_path / "RESULTS.md")
     assert not (tmp_path / "none.duckdb").exists()
+
+
+@pytest.mark.parametrize(
+    ("share", "text"), [("0.5449999999999999", "55%"), ("0.545", "55%"), ("0.5444", "54%")]
+)
+def test_percent_rounds_like_power_bi(share, text):
+    # An exact half goes up, even when it is stored a hair below.
+    assert duckdb.sql(f"select {report.percent(share)}").fetchall() == [(text,)]

@@ -6,6 +6,16 @@ table mart_lag
 		formatString: 0.00
 		lineageTag: eeac4947-13c3-5c2f-bf9b-926bceae726d
 
+	/// How well shop price changes match mandi changes some days earlier. Choose one food.
+	measure 'Match with mandi' = CALCULATE([Match score], mart_lag[source] = "mandi")
+		formatString: 0.00
+		lineageTag: 0244344d-7ef1-59bd-b88b-973dffe22a8e
+
+	/// How well shop price changes match wholesale changes some days earlier. Choose one food.
+	measure 'Match with wholesale' = CALCULATE([Match score], mart_lag[source] = "wholesale")
+		formatString: 0.00
+		lineageTag: c8b91ea3-0f65-58ba-b3e7-0691e3abfb1d
+
 	column commodity_key
 		dataType: int64
 		isHidden
