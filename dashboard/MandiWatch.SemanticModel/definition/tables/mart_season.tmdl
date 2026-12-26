@@ -18,6 +18,59 @@ table mart_season
 	measure 'Season note' = IF(HASONEVALUE(dim_commodity[commodity]), IF(SELECTEDVALUE(mart_season[is_seasonal]), "Real season", "No strong season"))
 		lineageTag: 8fa36af7-c6cf-5c3b-8930-e2b22058829f
 
+	/// The lowest season index this month had in any year.
+	measure 'Lowest year' = SELECTEDVALUE(mart_season[lowest_index])
+		formatString: 0
+		lineageTag: 0c79ac64-4749-5211-9e07-d66a6ef3667d
+
+	/// The highest season index this month had in any year.
+	measure 'Highest year' = SELECTEDVALUE(mart_season[highest_index])
+		formatString: 0
+		lineageTag: e0f7a27d-0229-5d3a-ad3d-326cdce056d9
+
+	/// The cheapest month as words for a card.
+	measure 'Cheapest month text' = 
+			SWITCH(
+				TRUE(),
+				NOT HASONEVALUE(dim_commodity[commodity]), "Choose one food",
+				NOT SELECTEDVALUE(mart_season[is_seasonal]), "No strong season",
+				[Cheapest month] & ", " & FORMAT(100 - MIN(mart_season[season_index]), "0") & "% below normal"
+			)
+		lineageTag: 88b88a14-2dea-5c08-862e-935180115523
+
+	/// The dearest month as words for a card.
+	measure 'Dearest month text' = 
+			SWITCH(
+				TRUE(),
+				NOT HASONEVALUE(dim_commodity[commodity]), "Choose one food",
+				NOT SELECTEDVALUE(mart_season[is_seasonal]), "No strong season",
+				[Dearest month] & ", " & FORMAT(MAX(mart_season[season_index]) - 100, "0") & "% above normal"
+			)
+		lineageTag: 418e6b14-41ed-5770-a76f-4c11a19ec4d4
+
+	/// In how many years the cheapest month was below normal and the dearest above.
+	measure 'Season held text' = 
+			IF(
+				NOT HASONEVALUE(dim_commodity[commodity]),
+				"Choose one food",
+				"Cheap in " & MAXX(TOPN(1, mart_season, mart_season[season_index], ASC, mart_season[month], ASC), mart_season[years_below_normal] & " of " & mart_season[years]) & ", dear in " & MAXX(TOPN(1, mart_season, mart_season[season_index], DESC, mart_season[month], ASC), mart_season[years_above_normal] & " of " & mart_season[years]) & " years"
+			)
+		lineageTag: 22d6ec61-923d-51b1-a12e-240cadc2cc89
+
+	/// The main harvest months, only where a source names this crop.
+	measure 'Harvest text' = 
+			VAR harvest = FILTER(dim_harvest_month, dim_harvest_month[basis] = "crop")
+			VAR main_months = FILTER(harvest, dim_harvest_month[is_main])
+			RETURN
+				SWITCH(
+					TRUE(),
+					NOT HASONEVALUE(dim_commodity[commodity]), "Choose one food",
+					COUNTROWS(harvest) = 0, "No source for this crop itself",
+					COUNTROWS(main_months) = 0, "No single main harvest",
+					CONCATENATEX(main_months, RELATED(dim_month[month_name]), ", ", MOD(dim_harvest_month[month] + 1, 12))
+				)
+		lineageTag: 6c494363-7c9c-5ffd-b37b-96a94de780cb
+
 	column commodity_key
 		dataType: int64
 		isHidden

@@ -33,6 +33,12 @@ table dim_city
 		summarizeBy: none
 		sourceColumn: longitude
 
+	column has_season
+		dataType: boolean
+		lineageTag: 02663f6b-51f4-56c7-92d8-483bf41e7bb7
+		summarizeBy: none
+		sourceColumn: has_season
+
 	partition dim_city = m
 		mode: import
 		source =

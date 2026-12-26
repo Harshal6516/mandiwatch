@@ -4,5 +4,12 @@
   "displayName": "When food gets expensive",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "pick_food",
+      "target": "calendar",
+      "type": "NoFilter"
+    }
+  ]
 }

@@ -74,6 +74,10 @@ GROUP BY ALL
 HAVING count(*) >= 5;
 ALTER TABLE mart_season_city ADD PRIMARY KEY (commodity_key, city_key, month);
 
+-- Which cities have enough data, so that the dashboard offers only those.
+ALTER TABLE dim_city ADD COLUMN IF NOT EXISTS has_season BOOLEAN;
+UPDATE dim_city SET has_season = city_key IN (SELECT city_key FROM mart_season_city);
+
 -- Month names for the charts. The number keeps them in order.
 CREATE OR REPLACE TABLE dim_month AS
 SELECT number::INTEGER AS month, strftime(make_date(2020, number::INTEGER, 1), '%b') AS month_name

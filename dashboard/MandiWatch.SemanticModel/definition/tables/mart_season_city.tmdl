@@ -6,6 +6,21 @@ table mart_season_city
 		formatString: 0
 		lineageTag: 4a2a4a10-97e2-5b7d-aa8e-c56d3723690f
 
+	/// The season index of one chosen city.
+	measure 'Chosen city index' = IF(HASONEVALUE(dim_city[city]), SELECTEDVALUE(mart_season_city[season_index]))
+		formatString: 0
+		lineageTag: 07da5e06-c968-573b-901e-d0dd6e2cf907
+
+	/// The subtitle of the season chart.
+	measure 'Season chart note' = 
+			"100 is a normal price. Grey: lowest and highest year. " & SWITCH(
+				TRUE(),
+				NOT HASONEVALUE(dim_city[city]), "Choose a city to compare",
+				COUNTROWS(mart_season_city) = 0, "Too little data for " & SELECTEDVALUE(dim_city[city]),
+				"Violet: " & SELECTEDVALUE(dim_city[city])
+			)
+		lineageTag: 5fd0a21e-b496-5a71-881a-51bb755ca931
+
 	column commodity_key
 		dataType: int64
 		isHidden

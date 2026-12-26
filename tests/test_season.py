@@ -116,3 +116,12 @@ def test_month_names_are_in_order(make_season):
     names = make_season().sql("select month, month_name from dim_month order by 1").fetchall()
     assert len(names) == 12
     assert (names[0], names[11]) == ((1, "Jan"), (12, "Dec"))
+
+
+def test_cities_with_a_season_are_marked(make_season):
+    enough = city_prices(lambda i: 20)
+    short = city_prices(lambda i: 20, months=12, cities=[11])
+    con = make_season(city=enough + short)
+    load.run_sql(con, "50_season_marts.sql")  # Building twice must work.
+    marked = dict(con.sql("select city_key, has_season from dim_city").fetchall())
+    assert marked == {city: city < 11 for city in range(1, 12)}
