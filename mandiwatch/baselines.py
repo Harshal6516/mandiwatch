@@ -1,0 +1,76 @@
+"""Simple rules. A model is only worth using if it beats them.
+
+Each rule takes the training rows and the rows to forecast, and gives one number per row. A higher
+number means a jump is more likely.
+"""
+
+import pandas as pd
+
+from mandiwatch.forecast import JUMP
+
+MANDI = ["commodity_key", "market_key"]
+
+
+def rise(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+    """How much the mandi price rose over the last 14 days. Unknown counts as no change."""
+    return test["change_since_14"].astype(float).fillna(0.0)
+
+
+def already_rising(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+    """How far the latest price is above this week's average. Unknown counts as no change."""
+    return test["latest_against_week"].astype(float).fillna(0.0)
+
+
+def last_year(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+    """The share of days within 7 days of the same date last year that a jump followed."""
+    known = _known(train)
+    # 364 days is 52 whole weeks, so the day of the week matches.
+    nearby = [
+        test[[*MANDI, "date_key"]].assign(
+            row=range(len(test)), date_key=test["date_key"] - pd.Timedelta(days=364 + shift)
+        )
+        for shift in range(-7, 8)
+    ]
+    found = pd.concat(nearby).merge(known, on=[*MANDI, "date_key"])
+    share = pd.Series(range(len(test)), index=test.index).map(found.groupby("row")["jump"].mean())
+    return share.fillna(_food_average(known, test))
+
+
+def averages(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+    """How often this food jumps in this month, times how jumpy this mandi is for the food."""
+    known = _known(train)
+    usual = _food_average(known, test)
+    by_month = _lookup(
+        known.groupby(["commodity_key", known["date_key"].dt.month])["jump"].mean(),
+        zip(test["commodity_key"], test["date_key"].dt.month, strict=True),
+        test,
+    ).fillna(usual)
+    by_mandi = _lookup(
+        known.groupby(MANDI)["jump"].mean(),
+        zip(test["commodity_key"], test["market_key"], strict=True),
+        test,
+    ).fillna(usual)
+    jumpiness = (by_mandi / usual).where(usual > 0, 0.0)
+    return (by_month * jumpiness).clip(upper=1.0)
+
+
+RULES = {
+    "rise": rise,
+    "already_rising": already_rising,
+    "last_year": last_year,
+    "averages": averages,
+}
+
+
+def _known(train: pd.DataFrame) -> pd.DataFrame:
+    """Training days with a known outcome. An unknown one is not the same as no jump."""
+    known = train[train["rise_14"].notna()]
+    return known[[*MANDI, "date_key"]].assign(jump=known["rise_14"].astype(float) > JUMP)
+
+
+def _food_average(known: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+    return test["commodity_key"].map(known.groupby("commodity_key")["jump"].mean()).astype(float)
+
+
+def _lookup(table: pd.Series, keys, test: pd.DataFrame) -> pd.Series:
+    return pd.Series(table.reindex(list(keys)).to_numpy(dtype=float), index=test.index)

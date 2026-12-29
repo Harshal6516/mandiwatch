@@ -3,9 +3,12 @@
 Run after mandiwatch.build: uv run python -m mandiwatch.forecast
 """
 
+from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
+import pandas as pd
 
 from mandiwatch import load
 from mandiwatch.config import DB_PATH
@@ -35,6 +38,42 @@ INPUTS = [
     "days_to_festival",
     "is_main_harvest",
 ]
+
+JUMP = 0.30
+
+# First Monday and number of 4-week blocks. Every choice is made on PRACTICE. FINAL is scored once,
+# at the end. Practice stops early enough that its outcomes use no price from the final period.
+PRACTICE = (date(2020, 1, 6), 51)
+FINAL = (date(2024, 1, 1), 20)
+
+
+@dataclass(frozen=True)
+class Block:
+    """Four Mondays that are forecast after one round of learning."""
+
+    start: date
+
+    @property
+    def mondays(self) -> list[date]:
+        return [self.start + timedelta(weeks=week) for week in range(4)]
+
+
+def blocks(first: date, count: int) -> list[Block]:
+    if first.isoweekday() != 1:
+        raise ValueError(f"{first} is not a Monday")
+    return [Block(first + timedelta(weeks=4 * number)) for number in range(count)]
+
+
+def training_rows(rows: pd.DataFrame, block: Block, days_ahead: int) -> pd.DataFrame:
+    """Rows whose whole outcome, `days_ahead` days long, was over before the block starts."""
+    return rows[rows["date_key"] < pd.Timestamp(block.start - timedelta(days=days_ahead))]
+
+
+def load_rows(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    return con.sql(
+        "SELECT r.*, commodity FROM forecast_row AS r JOIN dim_commodity USING (commodity_key)"
+        " ORDER BY commodity_key, market_key, date_key"
+    ).df()
 
 
 def build(con: duckdb.DuckDBPyConnection) -> None:
