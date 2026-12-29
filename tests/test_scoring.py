@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from mandiwatch.forecast import FINAL, PRACTICE, blocks, training_rows
-from mandiwatch.scoring import block_range, jump_scores
+from mandiwatch.scoring import block_range, calibration, gap, jump_scores
 
 
 def test_final_blocks():
@@ -91,3 +91,22 @@ def test_range_is_repeatable_and_skips_mixes_without_a_score():
 
     assert block_range(rows, score) == block_range(rows, score)
     assert block_range(rows, lambda part: None) == (None, None)
+
+
+def test_gap_compares_two_methods_on_the_same_rows():
+    happened = [True, False, True, False] * 3
+    keys = {"commodity_key": 1, "market_key": range(12), "block": [1, 2, 3] * 4, "date_key": 0}
+    good = pd.DataFrame(keys | {"method": "good", "happened": happened, "chance": happened})
+    # The order of the rows must not matter.
+    blind = good.assign(method="blind", chance=0.5).sample(frac=1, random_state=1)
+    found = gap(pd.concat([good, blind]), "good", "blind", repeats=50)
+    assert found["gap"] == pytest.approx(0.5)
+    assert found["low"] <= 0.5 <= found["high"]
+
+
+def test_calibration_compares_the_stated_chance_with_what_happened():
+    chance = [0.02, 0.04, 0.4, 0.4, 0.4, 0.4, 1.0]
+    found = calibration([0, 0, 1, 0, 0, 0, 1], chance)
+    assert found["rows"].tolist() == [2, 4, 1]
+    assert found["said"].tolist() == [pytest.approx(0.03), pytest.approx(0.4), 1.0]
+    assert found["happened"].tolist() == [0.0, 0.25, 1.0]

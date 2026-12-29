@@ -51,3 +51,35 @@ def block_range(
         return None, None
     low, high = np.quantile(scores, [0.05, 0.95])
     return float(low), float(high)
+
+
+def gap(scored: pd.DataFrame, first: str, second: str, repeats: int = 1000) -> dict:
+    """How much higher the PR-AUC of one method is than another's, with its 90% range.
+
+    If the range holds 0, the lead may be luck.
+    """
+    keys = ["commodity_key", "market_key", "date_key", "block", "happened"]
+    pairs = scored[scored["method"].isin([first, second])].pivot(
+        index=keys, columns="method", values="chance"
+    )
+
+    def lead(part: pd.DataFrame) -> float | None:
+        if not part["happened"].any():
+            return None
+        return float(
+            average_precision_score(part["happened"], part[first])
+            - average_precision_score(part["happened"], part[second])
+        )
+
+    pairs = pairs.reset_index()
+    low, high = block_range(pairs, lead, repeats)
+    return {"gap": lead(pairs), "low": low, "high": high}
+
+
+def calibration(happened: Sequence, chance: Sequence) -> pd.DataFrame:
+    """The stated chance next to how often a jump really followed, in bands of the chance."""
+    frame = pd.DataFrame({"happened": np.asarray(happened, dtype=float), "said": chance})
+    bands = pd.cut(frame["said"], [0, 0.05, 0.1, 0.2, 1 / 3, 0.5, 0.7, 1], include_lowest=True)
+    return frame.groupby(bands, observed=True).agg(
+        rows=("said", "size"), said=("said", "mean"), happened=("happened", "mean")
+    )

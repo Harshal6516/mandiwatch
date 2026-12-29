@@ -5,8 +5,13 @@ number means a jump is more likely.
 """
 
 import pandas as pd
+from sklearn.compose import make_column_transformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from mandiwatch.forecast import JUMP
+from mandiwatch.forecast import INPUTS, JUMP
 
 MANDI = ["commodity_key", "market_key"]
 
@@ -52,6 +57,41 @@ def averages(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
     ).fillna(usual)
     jumpiness = (by_mandi / usual).where(usual > 0, 0.0)
     return (by_month * jumpiness).clip(upper=1.0)
+
+
+def logistic(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+    """Logistic regression, one per food: each input gets a weight, and the weights add up.
+
+    It sees the same inputs as LightGBM, plus the mandi. The month replaces the day of the year,
+    because a straight line from January to December cannot describe a season.
+    """
+    numbers = [name for name in INPUTS if name not in ("commodity_key", "day_of_year")]
+
+    def inputs(rows: pd.DataFrame) -> pd.DataFrame:
+        return (
+            rows[numbers]
+            .astype(float)
+            .assign(month=rows["date_key"].dt.month, market_key=rows["market_key"])
+        )
+
+    known = train[train["rise_14"].notna()]
+    parts = []
+    for food, rows in test.groupby("commodity_key"):
+        learn = known[known["commodity_key"] == food]
+        columns = make_column_transformer(
+            (
+                make_pipeline(
+                    SimpleImputer(strategy="median", add_indicator=True), StandardScaler()
+                ),
+                numbers,
+            ),
+            (OneHotEncoder(handle_unknown="ignore"), ["month", "market_key"]),
+        )
+        fitted = make_pipeline(columns, LogisticRegression(max_iter=2000)).fit(
+            inputs(learn), learn["rise_14"].astype(float) > JUMP
+        )
+        parts.append(pd.Series(fitted.predict_proba(inputs(rows))[:, 1], index=rows.index))
+    return pd.concat(parts).reindex(test.index)
 
 
 RULES = {

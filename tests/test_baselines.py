@@ -115,3 +115,11 @@ def test_quiet_days_are_those_not_yet_rising():
     block = Block(pd.Timestamp("2021-01-04").date())
     scored = evaluate.score_rows(table, [block], {"rise": baselines.rise})
     assert scored["quiet"].tolist() == [True, False, True]
+
+
+def test_saved_scores_come_back_the_same(tmp_path):
+    table = rows(["2021-01-04", "2021-01-11"], rise_14=[0.5, None])
+    evaluate.write(table, tmp_path / "it's here.parquet")
+    pd.testing.assert_frame_equal(
+        evaluate.read(tmp_path / "it's here.parquet"), table, check_dtype=False
+    )

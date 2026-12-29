@@ -76,6 +76,15 @@ def load_rows(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     ).df()
 
 
+def load_prices(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """Every reported price of the chosen mandis."""
+    return con.sql(
+        "SELECT commodity_key, market_key, date_key, modal_per_kg AS price"
+        " FROM fct_mandi_price_daily SEMI JOIN forecast_mandi USING (commodity_key, market_key)"
+        " ORDER BY commodity_key, market_key, date_key"
+    ).df()
+
+
 def build(con: duckdb.DuckDBPyConnection) -> None:
     """Build forecast_mandi and forecast_row from the finished Stage 1 tables."""
     load.run_sql(con, "60_forecast.sql")

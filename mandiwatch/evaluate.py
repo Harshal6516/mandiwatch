@@ -5,12 +5,17 @@ Run after mandiwatch.forecast: uv run python -m mandiwatch.evaluate --practice
 
 import argparse
 from collections.abc import Callable, Iterable
+from functools import partial
+from pathlib import Path
 
 import duckdb
 import pandas as pd
 
-from mandiwatch import baselines, forecast, scoring
-from mandiwatch.config import DB_PATH
+from mandiwatch import baselines, forecast, model, sarimax, scoring
+from mandiwatch.config import DB_PATH, ROOT
+
+# Git ignores the data folder.
+SAVED = ROOT / "data" / "forecast"
 
 Method = Callable[[pd.DataFrame, pd.DataFrame], pd.Series]
 
@@ -53,19 +58,95 @@ def summary(scored: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     return pd.DataFrame.from_dict(result, orient="index").rename_axis(by)
 
 
-def practice(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+def practice(
+    con: duckdb.DuckDBPyConnection, saved: Path, reuse_sarimax: bool = False
+) -> pd.DataFrame:
+    """Score every method on 2020 to 2023 and save each chance, so checks need no new training."""
     rows = forecast.load_rows(con)
+    chosen = forecast.blocks(*forecast.PRACTICE)
+    saved.mkdir(parents=True, exist_ok=True)
+    sarimax_file = saved / "sarimax_practice.parquet"
+    if not reuse_sarimax:
+        write(sarimax.forecast_all(forecast.load_prices(con), rows, chosen), sarimax_file)
+    methods = baselines.RULES | {
+        "logistic": baselines.logistic,
+        "sarimax": sarimax.as_method(read(sarimax_file)),
+        "lightgbm": model.jump_chance,
+    }
     names = rows[["commodity_key", "commodity"]].drop_duplicates()
-    scored = score_rows(rows, forecast.blocks(*forecast.PRACTICE), baselines.RULES)
-    return scored.merge(names, on="commodity_key")
+    scored = score_rows(rows, chosen, methods).merge(names, on="commodity_key")
+    write(scored, saved / "practice.parquet")
+    return scored
+
+
+def compare_settings(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """PR-AUC of LightGBM with different sizes, on the practice years."""
+    methods = {
+        f"{leaves}x{trees}": partial(model.jump_chance, leaves=leaves, trees=trees)
+        for leaves in (15, 31, 63)
+        for trees in (200, 400)
+    }
+    rows = forecast.load_rows(con)
+    return summary(
+        score_rows(rows, forecast.blocks(*forecast.PRACTICE), methods), ["commodity_key"]
+    )
+
+
+def gaps(scored: pd.DataFrame, main: str = "lightgbm") -> pd.DataFrame:
+    """LightGBM against every other method, per food, on all days and on quiet days."""
+    found = []
+    for days, part in (("all", scored), ("quiet", scored[scored["quiet"]])):
+        for food, rows in part.groupby("commodity", sort=False):
+            for other in sorted(set(rows["method"]) - {main}):
+                found.append(
+                    {"days": days, "food": food, "against": other} | scoring.gap(rows, main, other)
+                )
+    return pd.DataFrame(found).set_index(["days", "food", "against"])
+
+
+def alarms(scored: pd.DataFrame) -> pd.DataFrame:
+    """Precision and recall if a missed jump costs 1, 2 or 5 times as much as a false alarm."""
+    found = {}
+    for key, part in scored.groupby(["method", "commodity"], sort=False):
+        for cost in (1, 2, 5):
+            scores = scoring.jump_scores(part["happened"], part["chance"], 1 / (1 + cost))
+            found[(*key, cost)] = {k: scores[k] for k in ("alarms", "precision", "recall")}
+    return pd.DataFrame.from_dict(found, orient="index").rename_axis(["method", "food", "cost"])
+
+
+def write(frame: pd.DataFrame, path: Path) -> None:
+    duckdb.from_df(frame).write_parquet(str(path))
+
+
+def read(path: Path) -> pd.DataFrame:
+    return duckdb.read_parquet(str(path)).df()
+
+
+def compare(scored: pd.DataFrame) -> None:
+    learned = scored[scored["method"].isin(["lightgbm", "logistic", "sarimax"])]
+    print(f"LightGBM's lead in PR-AUC\n{gaps(scored).round(3).to_string()}")
+    print(f"\nAlarms\n{alarms(learned).round(2).to_string()}")
+    for (name, food), part in learned.groupby(["method", "commodity"], sort=False):
+        table = scoring.calibration(part["happened"], part["chance"])
+        print(f"\n{name}, {food}\n{table.round(2).to_string()}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--practice", action="store_true", required=True, help="2020 to 2023")
-    parser.parse_args()
+    what = parser.add_mutually_exclusive_group(required=True)
+    what.add_argument("--practice", action="store_true", help="score every method, 2020 to 2023")
+    what.add_argument("--compare", action="store_true", help="look closer at the saved scores")
+    what.add_argument("--settings", action="store_true", help="compare sizes of LightGBM")
+    parser.add_argument("--reuse-sarimax", action="store_true", help="use the saved answers")
+    options = parser.parse_args()
+    if options.compare:
+        compare(read(SAVED / "practice.parquet"))
+        return
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
-        scored = practice(con)
+        if options.settings:
+            print(compare_settings(con).round(3).to_string())
+            return
+        scored = practice(con, SAVED, options.reuse_sarimax)
     quiet = scored[scored["quiet"]]
     years = scored.assign(year=scored["date_key"].dt.year)
     for title, part, by in (
