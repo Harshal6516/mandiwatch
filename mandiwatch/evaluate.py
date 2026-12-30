@@ -11,7 +11,7 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from mandiwatch import baselines, forecast, model, sarimax, scoring
+from mandiwatch import baselines, forecast, model, ready_made, sarimax, scoring
 from mandiwatch.config import DB_PATH, ROOT
 
 # Git ignores the data folder.
@@ -79,6 +79,22 @@ def practice(
     return scored
 
 
+def add_ready_made(con: duckdb.DuckDBPyConnection, saved: Path, pipeline) -> pd.DataFrame:
+    """Score the ready-made model on the same rows, and add it to the saved practice scores."""
+    rows = forecast.load_rows(con)
+    chosen = forecast.blocks(*forecast.PRACTICE)
+    mondays = pd.to_datetime([day for block in chosen for day in block.mondays])
+    asked = rows[rows["date_key"].isin(mondays) & rows["rise_14"].notna()]
+    answers = ready_made.forecast(pipeline, forecast.load_prices(con), asked)
+    write(answers, saved / "ready_made_practice.parquet")
+    names = rows[["commodity_key", "commodity"]].drop_duplicates()
+    new = score_rows(rows, chosen, {"ready_made": sarimax.as_method(answers)})
+    others = read(saved / "practice.parquet").query("method != 'ready_made'")
+    scored = pd.concat([others, new.merge(names, on="commodity_key")], ignore_index=True)
+    write(scored, saved / "practice.parquet")
+    return scored
+
+
 def compare_settings(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     """PR-AUC of LightGBM with different sizes, on the practice years."""
     methods = {
@@ -123,7 +139,7 @@ def read(path: Path) -> pd.DataFrame:
 
 
 def compare(scored: pd.DataFrame) -> None:
-    learned = scored[scored["method"].isin(["lightgbm", "logistic", "sarimax"])]
+    learned = scored[scored["method"].isin(["lightgbm", "logistic", "sarimax", "ready_made"])]
     print(f"LightGBM's lead in PR-AUC\n{gaps(scored).round(3).to_string()}")
     print(f"\nAlarms\n{alarms(learned).round(2).to_string()}")
     for (name, food), part in learned.groupby(["method", "commodity"], sort=False):
@@ -135,6 +151,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--practice", action="store_true", help="score every method, 2020 to 2023")
+    what.add_argument("--ready-made", action="store_true", help="add the ready-made model")
     what.add_argument("--compare", action="store_true", help="look closer at the saved scores")
     what.add_argument("--settings", action="store_true", help="compare sizes of LightGBM")
     parser.add_argument("--reuse-sarimax", action="store_true", help="use the saved answers")
@@ -146,7 +163,10 @@ def main() -> None:
         if options.settings:
             print(compare_settings(con).round(3).to_string())
             return
-        scored = practice(con, SAVED, options.reuse_sarimax)
+        if options.ready_made:
+            scored = add_ready_made(con, SAVED, ready_made.load())
+        else:
+            scored = practice(con, SAVED, options.reuse_sarimax)
     quiet = scored[scored["quiet"]]
     years = scored.assign(year=scored["date_key"].dt.year)
     for title, part, by in (
