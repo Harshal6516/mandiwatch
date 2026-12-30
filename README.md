@@ -31,7 +31,8 @@ These use prices from 2015 to 2023.
    within four weeks 64% of the time for tomato and 72% for onion, against 46% and 39% in any four
    weeks.
    *Limit: there are false alarms. Shops did not rise at all after 26% of tomato jumps and 18% of
-   onion jumps, and this has not been tested on new data.*
+   onion jumps, and this has not been tested on new data. Shop prices end in 2023, so it cannot be yet.
+   The forecast below tries to warn before the mandi price jumps.*
 3. **Managers of onion stocks: buy around April to June and release from October to December.** Those
    are the months when shop prices are usually lowest and highest.
    *Limit: storage costs and spoilage are not in this data, so it cannot show that storing pays.*
@@ -60,7 +61,32 @@ the 78.9% on the card, which covers 34 states.
 
 ![Page 3: a price calendar of ten foods by month, where only tomato, onion and potato change much](dashboard/screenshots/page-3-when-food-gets-expensive.png)
 
-**Status:** the data and a three-page Power BI dashboard are built. A price-jump forecast comes next.
+## The forecast
+
+Each Monday, how likely is it that a mandi's price jumps by over 30% within 14 days?
+
+**The model beats guessing for tomato, onion and potato, but passed our own test for potato only,
+and acting on its alarms saved no provable money.** All choices were made on 2020 to 2023. Then 80
+later Mondays were scored once.
+
+| | Tomato | Onion | Potato |
+|---|---|---|---|
+| Alarms that were right | 50% of 655 | 37% of 86 | 44% of 16 |
+| Jumps caught | 62% of 529 | 20% of 160 | 8% of 93 |
+| Passed the test set before it was run | no | no | yes |
+
+- **The test:** beat a simple table of month and mandi averages on all days, and also on quiet days,
+  before a rise has begun, by more than luck could explain.
+- **A simpler model did as well or better.** Logistic regression beat LightGBM, the main model, for
+  tomato, and was level for the other two.
+- **Potato passes, but it is a poor alarm.** It caught only 7 of 93 jumps.
+
+**[Try it on the web page](https://harshal6516.github.io/mandiwatch/):** pick a past Monday, read the
+forecast, make your own call, then see what the price did. It replays the past and is not live.
+
+![The web page: a tomato forecast for one mandi and Monday, with the chance of a jump, the price range and the reasons](docs/page.jpg)
+
+[MODEL_CARD.md](MODEL_CARD.md) has the results, the limits and what it must not be used for.
 
 ## The data
 
@@ -95,6 +121,30 @@ build.
 Built this way, mandi prices end on 20 April 2026. The numbers above also include a fill from
 data.gov.in for later days. It is optional: put a free API key in `.env` (see `.env.example`), then
 run `uv run python -m mandiwatch.mandi`, and the same again with `--cities`.
+
+The forecast is built from the same database:
+
+```
+uv run python -m mandiwatch.forecast
+uv run python -m mandiwatch.evaluate --practice     # 2020 to 2023
+uv run --group ready_made python -m mandiwatch.evaluate --ready-made
+uv run python -m mandiwatch.evaluate --ranges
+uv run --group ready_made python -m mandiwatch.final --run
+uv run python -m mandiwatch.final --report
+uv run python -m mandiwatch.value                   # what it is worth in rupees
+uv run python -m mandiwatch.app_data                # the web page's data
+```
+
+`--ready-made` downloads Chronos-3 and its packages, about 510 MB. The final test needs its answers.
+
+## Open the web page on your computer
+
+```
+uv run python -m http.server 8123 --bind 127.0.0.1 --directory docs
+```
+
+Then open http://localhost:8123. The saved forecasts are in `docs/saved`, so nothing has to be
+rebuilt.
 
 ## Open the dashboard
 
@@ -151,6 +201,7 @@ The rules that matter most:
 - **Some wrong prices remain.** Mandi prices under half a rupee per kg are rejected, and so are jumps
   over 10 times, but a slow slide can pass. Tomato in Patti, Punjab slid from May 2026 until every
   price was rejected, so leave it out from then on.
+- **The forecast is a replay and has its own limits.** See [MODEL_CARD.md](MODEL_CARD.md).
 - **Harvest months for tur and urad are not confirmed.** See the `basis` column.
 
 ## Data credits
@@ -161,8 +212,14 @@ The rules that matter most:
 | State wholesale and shop prices: Department of Consumer Affairs, through India Data Portal | [Open Data Commons Attribution](https://opendatacommons.org/licenses/by/1-0/) |
 | City shop prices: World Food Programme, on the Humanitarian Data Exchange | [CC BY-IGO](https://creativecommons.org/licenses/by/3.0/igo/) |
 
-The raw files and the full database are not in this repository. `dashboard/data` holds only summary
-tables made from these sources. Most are medians by month. The city shop prices are the World Food
+Two more sources were used to test the forecast. Rain:
+[Weather data by Open-Meteo.com](https://open-meteo.com/), CC BY 4.0, containing modified Copernicus
+Climate Change Service information. The comparison model:
+[Chronos-3 small](https://huggingface.co/amazon/chronos-3-small) by Amazon, Apache 2.0.
+
+The raw files and the full database are not in this repository. `docs/saved` holds the cleaned daily
+prices of the 50 mandis on the web page, November 2023 to August 2025. `dashboard/data` holds only
+summary tables made from these sources. Most are medians by month. The city shop prices are the World Food
 Programme's own monthly figures, for the cities matched to a mandi.
 
 The code is under the [MIT licence](LICENSE). The data keeps the licences above.

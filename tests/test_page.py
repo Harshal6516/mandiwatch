@@ -57,3 +57,16 @@ def test_the_headline_matches_the_scorecard():
         score[f]["scores"]["all"]["lightgbm"][1] > score[f]["scores"]["all"]["guessing"]
         for f in FOODS
     )
+
+
+@pytest.mark.parametrize("food", FOODS)
+def test_the_model_card_matches_the_scorecard(food):
+    score = json.loads(text("saved/summary.json"))[food]
+    lines = (ROOT / "MODEL_CARD.md").read_text(encoding="utf-8").splitlines()
+    ranks, alarms = [line for line in lines if line.startswith(f"| {food.title()} |")]
+    chances = score["scores"]["all"]
+    for method in ("averages", "lightgbm"):
+        assert f"| {chances[method][0]:.3f} |" in ranks
+    assert ranks.endswith("| passes |") == score["passes"]
+    right, caught = (f"{100 * score[key]:.0f}%" for key in ("right", "caught"))
+    assert f"| {score['alarms']} | {right} | {caught} of {score['jumps']} |" in alarms
