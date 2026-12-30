@@ -884,4 +884,127 @@ Written before it was run: the forecast is worth using for a food only if the wh
 saving on 2024 and 2025 is above 0.
 
 <!-- value:start -->
+A canteen buys each week's food on its Monday, at the mandi price. When the alarm goes off, it also buys the next week's food today. The saving is against never buying early. 5% of food bought early is taken to spoil. The numbers in brackets are 90% ranges.
+
+The level that counts as an alarm was chosen on 2020 to 2023, then used on 2024 and 2025 without a change. The scores of 2024 and 2025 were already known, so this is an extra analysis and not a second final test.
+
+#### On 2024 and 2025
+
+| Food | Rule | Buys early at a chance of | Weeks bought early | Paid off | Rupees saved per 100 kg | Share of the bill saved |
+| --- | --- | --- | --- | --- | --- | --- |
+| tomato | Always buy early | - | 1,942 of 1,942 | 34% | -106 | -4.8% (-9.1% to -0.1%) |
+| tomato | Month and mandi averages | 40% | 382 of 1,942 | 48% | +18 | +0.8% (+0.0% to +1.8%) |
+| tomato | Logistic regression | 40% | 558 of 1,942 | 49% | +23 | +1.0% (-0.3% to +2.4%) |
+| tomato | Chronos-3 (ready-made) | 35% | 775 of 1,942 | 47% | +35 | +1.6% (-0.3% to +3.5%) |
+| tomato | **LightGBM (the main model)** | 50% | 325 of 1,942 | 49% | +15 | +0.7% (-0.6% to +2.1%) |
+| tomato | Half LightGBM, half Chronos-3 | 35% | 695 of 1,942 | 48% | +33 | +1.5% (-0.3% to +3.3%) |
+| tomato | Knowing next week's price | - | 657 of 1,942 | 100% | +152 | +6.9% (+4.9% to +9.0%) |
+| onion | Always buy early | - | 1,978 of 1,978 | 27% | -124 | -5.2% (-6.9% to -3.5%) |
+| onion | Month and mandi averages | 30% | 83 of 1,978 | 43% | -3 | -0.1% (-0.3% to +0.1%) |
+| onion | Logistic regression | never | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Chronos-3 (ready-made) | 40% | 44 of 1,978 | 43% | -0 | -0.0% (-0.1% to +0.1%) |
+| onion | **LightGBM (the main model)** | 70% | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Half LightGBM, half Chronos-3 | 40% | 28 of 1,978 | 39% | -1 | -0.1% (-0.1% to +0.0%) |
+| onion | Knowing next week's price | - | 530 of 1,978 | 100% | +66 | +2.7% (+2.2% to +3.4%) |
+| potato | Always buy early | - | 2,012 of 2,012 | 21% | -78 | -4.7% (-6.5% to -3.1%) |
+| potato | Month and mandi averages | never | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Logistic regression | never | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Chronos-3 (ready-made) | 60% | 1 of 2,012 | 100% | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | **LightGBM (the main model)** | never | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Half LightGBM, half Chronos-3 | 60% | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Knowing next week's price | - | 420 of 2,012 | 100% | +33 | +2.0% (+1.2% to +2.9%) |
+
+#### On 2020 to 2023, where the levels were chosen
+
+| Food | Rule | Buys early at a chance of | Weeks bought early | Paid off | Rupees saved per 100 kg | Share of the bill saved |
+| --- | --- | --- | --- | --- | --- | --- |
+| tomato | Always buy early | - | 5,534 of 5,534 | 36% | -95 | -4.8% (-8.6% to -1.1%) |
+| tomato | Month and mandi averages | 40% | 1,003 of 5,534 | 45% | +14 | +0.7% (-0.7% to +2.3%) |
+| tomato | Logistic regression | 40% | 1,373 of 5,534 | 49% | +33 | +1.7% (+0.0% to +3.7%) |
+| tomato | Chronos-3 (ready-made) | 35% | 2,225 of 5,534 | 49% | +38 | +1.9% (+0.2% to +3.9%) |
+| tomato | **LightGBM (the main model)** | 50% | 841 of 5,534 | 51% | +25 | +1.3% (-0.1% to +3.1%) |
+| tomato | Half LightGBM, half Chronos-3 | 35% | 1,932 of 5,534 | 49% | +34 | +1.7% (-0.0% to +3.9%) |
+| tomato | Knowing next week's price | - | 1,977 of 5,534 | 100% | +164 | +8.3% (+6.7% to +10.3%) |
+| onion | Always buy early | - | 5,579 of 5,579 | 27% | -105 | -5.6% (-7.5% to -3.7%) |
+| onion | Month and mandi averages | 30% | 402 of 5,579 | 39% | +0 | +0.0% (-0.2% to +0.2%) |
+| onion | Logistic regression | never | 0 of 5,579 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Chronos-3 (ready-made) | 40% | 457 of 5,579 | 49% | +2 | +0.1% (-0.2% to +0.4%) |
+| onion | **LightGBM (the main model)** | 70% | 10 of 5,579 | 40% | +0 | +0.0% (-0.0% to +0.1%) |
+| onion | Half LightGBM, half Chronos-3 | 40% | 279 of 5,579 | 49% | +1 | +0.0% (-0.1% to +0.3%) |
+| onion | Knowing next week's price | - | 1,508 of 5,579 | 100% | +72 | +3.8% (+3.0% to +4.7%) |
+| potato | Always buy early | - | 5,734 of 5,734 | 24% | -74 | -5.6% (-6.8% to -4.3%) |
+| potato | Month and mandi averages | never | 0 of 5,734 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Logistic regression | never | 0 of 5,734 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Chronos-3 (ready-made) | 60% | 19 of 5,734 | 32% | +0 | +0.0% (-0.0% to +0.1%) |
+| potato | **LightGBM (the main model)** | never | 0 of 5,734 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Half LightGBM, half Chronos-3 | 60% | 2 of 5,734 | 50% | +0 | +0.0% (-0.0% to +0.0%) |
+| potato | Knowing next week's price | - | 1,354 of 5,734 | 100% | +28 | +2.1% (+1.9% to +2.5%) |
+
+#### With other amounts of waste, 2024 and 2025
+
+0% spoils:
+
+| Food | Rule | Buys early at a chance of | Weeks bought early | Paid off | Rupees saved per 100 kg | Share of the bill saved |
+| --- | --- | --- | --- | --- | --- | --- |
+| tomato | Always buy early | - | 1,942 of 1,942 | 41% | +10 | +0.4% (-3.6% to +4.9%) |
+| tomato | Month and mandi averages | 30% | 745 of 1,942 | 49% | +42 | +1.9% (-0.2% to +4.1%) |
+| tomato | Logistic regression | 35% | 662 of 1,942 | 55% | +61 | +2.8% (+0.8% to +4.8%) |
+| tomato | Chronos-3 (ready-made) | 25% | 1,089 of 1,942 | 50% | +77 | +3.5% (+0.9% to +6.2%) |
+| tomato | **LightGBM (the main model)** | 15% | 1,246 of 1,942 | 49% | +61 | +2.8% (-0.1% to +5.9%) |
+| tomato | Half LightGBM, half Chronos-3 | 30% | 858 of 1,942 | 53% | +75 | +3.4% (+1.1% to +5.7%) |
+| tomato | Knowing next week's price | - | 790 of 1,942 | 100% | +189 | +8.6% (+6.3% to +11.1%) |
+| onion | Always buy early | - | 1,978 of 1,978 | 42% | +2 | +0.1% (-1.6% to +1.7%) |
+| onion | Month and mandi averages | 10% | 826 of 1,978 | 53% | +30 | +1.3% (+0.4% to +2.2%) |
+| onion | Logistic regression | 5% | 1,202 of 1,978 | 51% | +34 | +1.4% (+0.3% to +2.5%) |
+| onion | Chronos-3 (ready-made) | 10% | 757 of 1,978 | 51% | +30 | +1.3% (+0.5% to +2.1%) |
+| onion | **LightGBM (the main model)** | 15% | 498 of 1,978 | 56% | +12 | +0.5% (-0.1% to +1.1%) |
+| onion | Half LightGBM, half Chronos-3 | 15% | 530 of 1,978 | 55% | +22 | +0.9% (+0.2% to +1.7%) |
+| onion | Knowing next week's price | - | 831 of 1,978 | 100% | +105 | +4.4% (+3.7% to +5.2%) |
+| potato | Always buy early | - | 2,012 of 2,012 | 42% | +8 | +0.5% (-1.2% to +2.0%) |
+| potato | Month and mandi averages | 20% | 46 of 2,012 | 41% | +1 | +0.1% (+0.0% to +0.1%) |
+| potato | Logistic regression | 5% | 679 of 2,012 | 52% | +10 | +0.6% (-0.0% to +1.4%) |
+| potato | Chronos-3 (ready-made) | 20% | 116 of 2,012 | 58% | +4 | +0.3% (+0.1% to +0.5%) |
+| potato | **LightGBM (the main model)** | 5% | 770 of 2,012 | 52% | +11 | +0.7% (-0.0% to +1.6%) |
+| potato | Half LightGBM, half Chronos-3 | 10% | 351 of 2,012 | 56% | +7 | +0.4% (-0.0% to +1.0%) |
+| potato | Knowing next week's price | - | 845 of 2,012 | 100% | +56 | +3.4% (+2.5% to +4.5%) |
+
+10% spoils:
+
+| Food | Rule | Buys early at a chance of | Weeks bought early | Paid off | Rupees saved per 100 kg | Share of the bill saved |
+| --- | --- | --- | --- | --- | --- | --- |
+| tomato | Always buy early | - | 1,942 of 1,942 | 27% | -235 | -10.6% (-15.1% to -5.7%) |
+| tomato | Month and mandi averages | 55% | 133 of 1,942 | 53% | +4 | +0.2% (-0.1% to +0.5%) |
+| tomato | Logistic regression | 60% | 222 of 1,942 | 42% | -5 | -0.2% (-0.9% to +0.4%) |
+| tomato | Chronos-3 (ready-made) | 60% | 199 of 1,942 | 45% | +2 | +0.1% (-0.5% to +0.7%) |
+| tomato | **LightGBM (the main model)** | 60% | 185 of 1,942 | 45% | -5 | -0.2% (-1.0% to +0.6%) |
+| tomato | Half LightGBM, half Chronos-3 | 55% | 234 of 1,942 | 47% | +2 | +0.1% (-1.0% to +1.2%) |
+| tomato | Knowing next week's price | - | 520 of 1,942 | 100% | +118 | +5.3% (+3.7% to +7.1%) |
+| onion | Always buy early | - | 1,978 of 1,978 | 15% | -264 | -11.0% (-12.9% to -9.3%) |
+| onion | Month and mandi averages | never | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Logistic regression | never | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Chronos-3 (ready-made) | never | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | **LightGBM (the main model)** | 70% | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Half LightGBM, half Chronos-3 | 85% | 0 of 1,978 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| onion | Knowing next week's price | - | 300 of 1,978 | 100% | +40 | +1.7% (+1.2% to +2.2%) |
+| potato | Always buy early | - | 2,012 of 2,012 | 10% | -174 | -10.6% (-12.4% to -8.9%) |
+| potato | Month and mandi averages | never | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Logistic regression | never | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Chronos-3 (ready-made) | 75% | 1 of 2,012 | 100% | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | **LightGBM (the main model)** | never | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Half LightGBM, half Chronos-3 | 60% | 0 of 2,012 | - | +0 | +0.0% (+0.0% to +0.0%) |
+| potato | Knowing next week's price | - | 205 of 2,012 | 100% | +20 | +1.2% (+0.6% to +2.1%) |
 <!-- value:end -->
+
+### What the rupee test showed
+
+- **LightGBM did not save a provable amount for any food.** For tomato it saved about 15 rupees per
+  100 kg, 0.7% of the bill, but the range goes from a loss of 0.6% to a saving of 2.1%. For onion and
+  potato its rule never bought early, so it saved nothing.
+- **Only one rule passes, and barely:** the month and mandi averages for tomato, 0.8% (0.02% to 1.8%).
+- **There is little to save.** Even knowing next week's price would save 6.9% for tomato, 2.7% for
+  onion and 2.0% for potato. A week's rise often costs less than the food that spoils.
+- **Always buying early loses about 5%,** close to the 5% taken to spoil.
+- **Waste decides it.** If nothing spoiled, several rules would save 1% to 4% on tomato and onion.
+  At 10%, none has a provable saving. The 5% is an assumption, not a measurement.
+- **What it leaves out:** storage space, transport, buying in smaller amounts, and prices more than
+  one week ahead. The mandi price stands in for what a canteen would really pay.
