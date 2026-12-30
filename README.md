@@ -123,7 +123,8 @@ Built this way, mandi prices end on 20 April 2026. The numbers above also includ
 data.gov.in for later days. It is optional: put a free API key in `.env` (see `.env.example`), then
 run `uv run python -m mandiwatch.mandi`, and the same again with `--cities`.
 
-The forecast is built from the same database:
+The forecast is built from the same database. On a minimal Linux, LightGBM also needs the system
+library `libgomp1` (`sudo apt install libgomp1`).
 
 ```
 uv run python -m mandiwatch.forecast
