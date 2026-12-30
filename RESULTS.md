@@ -875,3 +875,13 @@ all agree.
 foods, on all days and on quiet days (quiet: tomato +0.122, +0.020 to +0.217; onion +0.083, +0.024
 to +0.197; potato +0.155, +0.114 to +0.279). Choosing it now, because it won here, would need new
 months to prove it.
+
+## What the forecast is worth in rupees
+
+`uv run python -m mandiwatch.value`, after the final test.
+
+Written before it was run: the forecast is worth using for a food only if the whole 90% range of its
+saving on 2024 and 2025 is above 0.
+
+<!-- value:start -->
+<!-- value:end -->

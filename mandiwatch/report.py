@@ -15,6 +15,8 @@ START2 = "<!-- stage2:start -->"
 END2 = "<!-- stage2:end -->"
 START3 = "<!-- stage3:start -->"
 END3 = "<!-- stage3:end -->"
+START4 = "<!-- value:start -->"
+END4 = "<!-- value:end -->"
 GAP_DAYS = 5
 GAPS_SHOWN = 3
 
@@ -62,6 +64,11 @@ def write_stage2(con: duckdb.DuckDBPyConnection, path: Path) -> None:
 def write_stage3(text: str, path: Path) -> None:
     """Replace the Stage 3 numbers. mandiwatch.final works them out."""
     _replace(path, START3, END3, text)
+
+
+def write_value(text: str, path: Path) -> None:
+    """Replace the rupee value of the forecast. mandiwatch.value works it out."""
+    _replace(path, START4, END4, text)
 
 
 def _replace(path: Path, start: str, end: str, new: str) -> None:
