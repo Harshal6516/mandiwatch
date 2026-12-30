@@ -94,6 +94,7 @@ def practice_ranges(con: duckdb.DuckDBPyConnection, saved: Path) -> pd.DataFrame
         "past_changes": baselines.past_changes,
         "sarimax": sarimax.as_range(read(saved / "sarimax_practice.parquet")),
         "lightgbm": model.price_range,
+        "widened": model.widened_range,
     }
     # The ready-made model is optional, so it is compared only if its answers were saved.
     if (saved / "ready_made_practice.parquet").exists():

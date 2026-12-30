@@ -125,3 +125,65 @@ def test_ranges_are_scored_only_where_the_later_price_is_known():
     assert here["market_key"].tolist() == [2, 2]
     expected = rows[monday & (rows["market_key"] == 2)]
     np.testing.assert_allclose(here["actual"], expected["base_price"] * (1 + expected["change_7"]))
+
+
+def getting_wilder(seed, since="2021-01-01"):
+    """Prices are calm at first, then food 1 moves five times as much."""
+    rows = made_up("2018-01-01", 1500, seed)
+    wild = (rows["date_key"] >= since) & (rows["commodity_key"] == 1)
+    for days in (7, 14, 28):
+        change = np.log1p(rows[f"change_{days}"])
+        rows[f"change_{days}"] = np.expm1(change.where(~wild, change * 5))
+    return rows
+
+
+class TestWidening:
+    rows = getting_wilder(seed=4)
+    train = rows[rows["date_key"] < "2021-12-01"]
+    test = rows[rows["date_key"] >= "2021-12-30"]
+
+    @pytest.mark.parametrize("since", ["2019-06-01", "2020-06-01", "2021-06-01"])
+    def test_brings_a_range_that_misses_too_often_closer_to_8_in_10(self, since):
+        rows = getting_wilder(seed=4, since=since)
+        train = rows[rows["date_key"] < "2021-12-01"]
+        test = rows[(rows["date_key"] >= "2021-12-30") & (rows["commodity_key"] == 1)]
+        actual = test["base_price"] * (1 + test["change_14"])
+        before = range_scores(actual, model.price_range(train, test, 14))["inside"]
+        after = range_scores(actual, model.widened_range(train, test, 14))["inside"]
+        # Soon after a change it can be too careful, but it must not still miss too often.
+        assert before < 0.7 and after > 0.75
+        assert abs(after - 0.8) < abs(before - 0.8)
+
+    def test_never_narrows_and_keeps_the_middle(self):
+        before = model.price_range(self.train, self.test, 14)
+        after = model.widened_range(self.train, self.test, 14)
+        assert (after["low"] <= before["low"] + 1e-9).all() and (after["low"] > 0).all()
+        assert (after["high"] >= before["high"] - 1e-9).all()
+        pd.testing.assert_series_equal(after["middle"], before["middle"])
+
+    @pytest.mark.parametrize("days", [7, 28])
+    def test_misses_are_measured_on_a_year_the_model_has_not_seen(self, monkeypatch, days):
+        calls = []
+
+        def spy(train, test, ahead):
+            calls.append((train["date_key"].max(), test["date_key"].min(), test["date_key"].max()))
+            return baselines.no_change(train, test, ahead)
+
+        monkeypatch.setattr(model, "price_range", spy)
+        model.widened_range(self.train, self.test, days)
+        (learned_until, held_from, held_until), (all_until, *_) = calls
+        assert held_until == all_until == self.train["date_key"].max()
+        assert (held_until - held_from).days == 364
+        # The last outcome it learned from was over before the held-back year began.
+        assert learned_until + pd.Timedelta(days=days) < held_from
+
+    def test_never_looks_at_the_outcomes_of_the_test_rows(self):
+        blank = self.test.assign(change_7=9.0, change_14=np.nan, rise_14=9.0)
+        pd.testing.assert_frame_equal(
+            model.widened_range(self.train, blank, 14),
+            model.widened_range(self.train, self.test, 14),
+        )
+
+    def test_too_little_history_is_an_error(self):
+        with pytest.raises(ValueError, match="history"):
+            model.widened_range(self.train[self.train["date_key"] >= "2021-06-01"], self.test, 7)
