@@ -48,7 +48,7 @@ are for all days, and on those LightGBM beats the averages for all three foods.
 | Food | Alarms, at a chance of 1 in 3 or more | Alarms that were right | Jumps caught | Prices inside the range |
 |---|---|---|---|---|
 | Tomato | 655 | 50% | 62% of 529 | 83% to 88% |
-| Onion | 86 | 37% | 20% of 160 | 82% to 84% |
+| Onion | 86 | 37% | 20% of 160 | 81% to 84% |
 | Potato | 16 | 44% | 8% of 93 | 84% to 85% |
 
 ## Where it loses
@@ -59,7 +59,8 @@ are for all days, and on those LightGBM beats the averages for all three foods.
 - **Chronos-3, a ready-made model, beat it for onion.** It may have seen part of the test period.
 - **It is too sure about onion.** Chances of 20% to 33% came true 14% of the time.
 - **It saved no provable money** for a canteen that buys a week early, if 5% of that food spoils:
-  0.7% of the bill for tomato (-0.6% to +2.1%), and nothing for onion or potato.
+  0.7% of the bill for tomato (-0.6% to +2.1%), and nothing for onion or potato. This test used its
+  own, higher alarm levels, chosen on 2020 to 2023, and never bought onion or potato early.
 
 ## What it cannot do
 

@@ -156,12 +156,19 @@ aside h4 { margin: 0 0 8px; font-size: 16px; }
 .axis { font-size: 13.5px !important; color: var(--soft); }
 .axis div { position: relative; height: 20px; }
 .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+#dashboard { border-top: 1px solid var(--line); }
+.pages { display: grid; gap: clamp(32px, 4vw, 56px); margin: 36px 0 24px; }
+.pages article { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(20px, 3.5vw, 48px); align-items: center; }
+.pages a { display: block; font-size: 14.5px; color: var(--soft); }
+.pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+.pages a:hover img { border-color: var(--food); }
+.pages h3 { font: 700 23px/1.2 var(--big); letter-spacing: -.01em; margin-bottom: 10px; text-wrap: balance; }
 #money-line { margin-top: 14px; font-size: 15px; }
 .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px 40px; list-style: none; margin-top: 28px; }
 .source { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--soft); max-width: 90ch; }
 
 @media (max-width: 900px) {
-  .tool, .two { grid-template-columns: minmax(0, 1fr); }
+  .tool, .two, .pages article { grid-template-columns: minmax(0, 1fr); }
   .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .controls .solid { grid-column: 1 / -1; }
   .art { opacity: .95; right: -110px; height: 300px; top: 70px; }
@@ -169,7 +176,7 @@ aside h4 { margin: 0 0 8px; font-size: 16px; }
 }
 @media (max-width: 640px) {
   .hero nav { flex-wrap: wrap; gap: 0 12px; padding-block: 8px 0; }
-  .hero nav a { padding: 11px 6px; font-size: 14.5px; }
+  .hero nav a { padding: 11px 5px; font-size: 14px; }
   .hero nav span { margin-left: -6px; }
   .hero-in > div { max-width: none; }
   .hero-in p { font-size: 17px; max-width: 30ch; }

@@ -19,6 +19,7 @@
       <a href="#replay">Replay</a>
       <a href="#mandis">All mandis</a>
       <a href="#scorecard">Scorecard</a>
+      <a href="#dashboard">Dashboard</a>
       <a href="https://github.com/Harshal6516/mandiwatch">Code</a>
     </span>
   </nav>
@@ -122,18 +123,38 @@
     </div>
     <div>
       <h3 id="money-title"></h3>
-      <p class="note">A canteen buys next week's food early when the alarm goes off, and 5% of it spoils. Share of the food bill saved in 2024 and 2025, with a line for where it would land 9 times in 10.</p>
+      <p class="note">A canteen buys next week's food early when the chance is high enough to pay, and 5% of it spoils. That level was chosen on 2020 to 2023. For our model it is higher than the 1 in 3 used for alarms above. Share of the food bill saved in 2024 and 2025, with a line for where it would land 9 times in 10.</p>
       <div id="money"></div>
       <p id="money-line"></p>
     </div>
   </div>
 </section>
 
+<section id="dashboard" class="band" aria-labelledby="dashboard-title">
+  <h2 id="dashboard-title">Before the forecast: how prices reach the shop</h2>
+  <p class="lede">Three Power BI pages on ten foods, from 2015 to 2023. These are pictures, shown for onion. The <a href="https://github.com/Harshal6516/mandiwatch#open-the-dashboard">project page</a> says how to open the working dashboard.</p>
+  <div class="pages">
+    <article>
+      <a href="dashboard/page-1-farm-market-to-shop.png" target="_blank" rel="noopener"><img src="dashboard/page-1-farm-market-to-shop.png" width="1012" height="550" loading="lazy" alt="Dashboard page 1, for onion: 14.2 rupees per kg at the mandi, 17.9 at wholesale and 24.3 in shops, with the mandi share of the shop price for each city"><span>Open full size</span></a>
+      <div><h3>The mandi price is a little over half of the shop price</h3><p>It is 56% for tomato, 60% for onion and 58% for potato, against 86% for wheat. The picture shows 56.9% for onion because it counts only cities with their own mandi. The gap is not profit: it also covers transport, waste and shop costs.</p></div>
+    </article>
+    <article>
+      <a href="dashboard/page-2-how-fast-shops-react.png" target="_blank" rel="noopener"><img src="dashboard/page-2-how-fast-shops-react.png" width="1012" height="550" loading="lazy" alt="Dashboard page 2, for onion: shop prices follow the mandi after 10 days, with lines after big rises and big falls"><span>Open full size</span></a>
+      <div><h3>Shops follow the mandi about 10 to 12 days later</h3><p>The best match is 10 days for onion, 11 for tomato and 12 for potato. These are averages across states, and a single state can differ.</p></div>
+    </article>
+    <article>
+      <a href="dashboard/page-3-when-food-gets-expensive.png" target="_blank" rel="noopener"><img src="dashboard/page-3-when-food-gets-expensive.png" width="1012" height="550" loading="lazy" alt="Dashboard page 3: a price calendar of ten foods by month, where only tomato, onion and potato change much"><span>Open full size</span></a>
+      <div><h3>Only three of the ten foods have a real season</h3><p>Tomato is usually cheapest in March and dearest in July, onion cheapest in April and dearest in November, and potato cheapest in March and dearest in November. Rice, wheat and the pulses barely change.</p></div>
+    </article>
+  </div>
+  <p class="note"><a href="https://github.com/Harshal6516/mandiwatch/blob/main/dashboard/MandiWatch.pdf">See all three pages as a PDF</a></p>
+</section>
+
 <section class="band tint" aria-labelledby="limits-title">
-  <h2 id="limits-title">What this cannot tell you</h2>
+  <h2 id="limits-title">What the forecast cannot tell you</h2>
   <ul class="limits">
     <li><b>It is not live.</b> It replays the past. Our mandi data has gaps from September 2025 on.</li>
-    <li><b>It is not advice to buy or sell.</b> Acting on our model's alarms saved no provable money.</li>
+    <li><b>It is not advice to buy or sell.</b> Buying early on our model's warnings saved no provable money.</li>
     <li><b>It cannot see supply.</b> It knows only past prices, the calendar and harvest months. It does not know how much reached the mandi, or about export rules.</li>
     <li><b>A mandi price is not what the farmer keeps,</b> and it is not what a shop charges.</li>
     <li><b>The test ran once.</b> Every choice was made on 2020 to 2023, then 80 later Mondays were scored one time.</li>

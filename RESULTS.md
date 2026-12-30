@@ -374,6 +374,7 @@ A jump is a rise of over 30% above the last 7 days' average within 14 days, seen
 3 reports in a row. Commands, in order:
 
 - `uv run python -m mandiwatch.forecast`: the table the methods learn from
+- `uv run python -m mandiwatch.rain`: daily rain, needed by `--rain`
 - `uv run python -m mandiwatch.evaluate --practice`, then `--ranges` and `--rain`: practice scores
 - `uv run --group ready_made python -m mandiwatch.evaluate --ready-made`: adds Chronos-3. Run it
   after `--practice` and before `--ranges`

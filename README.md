@@ -66,7 +66,7 @@ the 78.9% on the card, which covers 34 states.
 Each Monday, how likely is it that a mandi's price jumps by over 30% within 14 days?
 
 **The model beats guessing for tomato, onion and potato, but passed our own test for potato only,
-and acting on its alarms saved no provable money.** All choices were made on 2020 to 2023. Then 80
+and buying early on its warnings saved no provable money.** All choices were made on 2020 to 2023. Then 80
 later Mondays were scored once.
 
 | | Tomato | Onion | Potato |
@@ -82,7 +82,8 @@ later Mondays were scored once.
 - **Potato passes, but it is a poor alarm.** It caught only 7 of 93 jumps.
 
 **[Try it on the web page](https://harshal6516.github.io/mandiwatch/):** pick a past Monday, read the
-forecast, make your own call, then see what the price did. It replays the past and is not live.
+forecast, make your own call, then see what the price did. It replays the past and is not live. The
+page also shows the three dashboard pages.
 
 ![The web page: a tomato forecast for one mandi and Monday, with the chance of a jump, the price range and the reasons](docs/page.jpg)
 
@@ -129,6 +130,8 @@ uv run python -m mandiwatch.forecast
 uv run python -m mandiwatch.evaluate --practice     # 2020 to 2023
 uv run --group ready_made python -m mandiwatch.evaluate --ready-made
 uv run python -m mandiwatch.evaluate --ranges
+uv run python -m mandiwatch.rain                    # downloads daily rain
+uv run python -m mandiwatch.evaluate --rain
 uv run --group ready_made python -m mandiwatch.final --run
 uv run python -m mandiwatch.final --report
 uv run python -m mandiwatch.value                   # what it is worth in rupees

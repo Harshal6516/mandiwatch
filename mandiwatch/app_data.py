@@ -145,7 +145,7 @@ def food_file(
 def _week(row: pd.Series) -> dict:
     return {
         "base": _number(row["base_price"]),
-        "chance": round(float(row["chance"]), 3),
+        "chance": round(float(row["chance"]), 4),
         "ranges": [
             [_number(row[f"{name}_{days}"]) for name in forecast.RANGE]
             for days in forecast.HORIZONS
@@ -178,7 +178,7 @@ def summary(folder: Path) -> dict:
             gap = scoring.gap(rows, "lightgbm", "averages")
             lead[days] = [round(gap[name], 3) for name in ("gap", "low", "high")]
         inside = {
-            str(days): round(scoring.range_scores(one["actual"], one)["inside"], 3)
+            str(days): round(scoring.range_scores(one["actual"], one)["inside"], 4)
             for days, one in ranges[ranges["commodity"] == food].groupby("days")
         }
         found[food] = {
@@ -188,8 +188,8 @@ def summary(folder: Path) -> dict:
             "rows": len(ours),
             "jumps": alarm["jumps"],
             "alarms": alarm["alarms"],
-            "right": round(alarm["precision"], 3),
-            "caught": round(alarm["recall"], 3),
+            "right": round(alarm["precision"], 4),
+            "caught": round(alarm["recall"], 4),
             "scores": scores,
             "lead": lead,
             "passes": lead["all"][1] > 0 and lead["quiet"][1] > 0,

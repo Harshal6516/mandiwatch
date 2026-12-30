@@ -47,6 +47,17 @@ def test_scorecard_counts_match_the_saved_forecasts(food):
     weeks = [w for m in json.loads(text(f"saved/{food}.json"))["mandis"] for w in m["weeks"]]
     known = [week for week in weeks if week and week["jump"] is not None]
     assert (len(known), sum(w["jump"] > 0 for w in known)) == (score["rows"], score["jumps"])
+    # The page works out alarms from the rounded chances, so rounding must not lose one.
+    alarms = [week for week in known if week["chance"] >= 1 / 3]
+    right = sum(week["jump"] > 0 for week in alarms)
+    assert len(alarms) == score["alarms"]
+    assert right / len(alarms) == pytest.approx(score["right"], abs=0.001)
+    assert right / score["jumps"] == pytest.approx(score["caught"], abs=0.001)
+
+
+def test_every_picture_is_there():
+    for picture in re.findall(r'<img src="([^"]+)"', text("index.html")):
+        assert (DOCS / picture).is_file()
 
 
 def test_the_headline_matches_the_scorecard():
@@ -69,4 +80,6 @@ def test_the_model_card_matches_the_scorecard(food):
         assert f"| {chances[method][0]:.3f} |" in ranks
     assert ranks.endswith("| passes |") == score["passes"]
     right, caught = (f"{100 * score[key]:.0f}%" for key in ("right", "caught"))
+    held = sorted(100 * share for share in score["inside"].values())
+    assert alarms.endswith(f"| {held[0]:.0f}% to {held[-1]:.0f}% |")
     assert f"| {score['alarms']} | {right} | {caught} of {score['jumps']} |" in alarms

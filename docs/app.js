@@ -220,7 +220,7 @@
     $("money").innerHTML = rows(money, low, high, 0, "No saving");
     const ours = s.money.lightgbm;
     $("money-line").textContent = ours[0] === 0
-      ? `Our model's rule never bought ${state.food} early in these years, so it saved nothing.`
+      ? `For ${state.food}, our model's chance never got high enough to buy early, so it saved nothing.`
       : ours[1] > 0 ? "Our model saved money, by more than luck could explain."
       : "Our model's saving could be luck: its line crosses the no-saving mark.";
   }
