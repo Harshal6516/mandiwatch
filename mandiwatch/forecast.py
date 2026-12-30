@@ -41,6 +41,10 @@ INPUTS = [
 
 JUMP = 0.30
 
+# How many days ahead a price is forecast, and the shares of prices that should end up lower.
+HORIZONS = (7, 14, 28)
+RANGE = {"low": 0.1, "middle": 0.5, "high": 0.9}
+
 # First Monday and number of 4-week blocks. Every choice is made on PRACTICE. FINAL is scored once,
 # at the end. Practice stops early enough that its outcomes use no price from the final period.
 PRACTICE = (date(2020, 1, 6), 51)

@@ -13,11 +13,9 @@ from joblib import Parallel, delayed
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 from mandiwatch import baselines
-from mandiwatch.forecast import JUMP, Block
+from mandiwatch.forecast import HORIZONS, JUMP, RANGE, Block
 
 KEYS = ["commodity_key", "market_key", "date_key"]
-HORIZONS = (7, 14, 28)
-RANGE = {"low": 0.1, "middle": 0.5, "high": 0.9}
 YEARS_OF_PRICES = 3
 FEWEST_REPORTS = 180
 
@@ -75,6 +73,18 @@ def as_method(answers: pd.DataFrame) -> Callable[[pd.DataFrame, pd.DataFrame], p
         found = test[KEYS].merge(answers[[*KEYS, "chance"]], on=KEYS, how="left")
         chance = pd.Series(found["chance"].to_numpy(dtype=float), index=test.index)
         return chance.fillna(baselines.averages(train, test))
+
+    return method
+
+
+def as_range(answers: pd.DataFrame) -> Callable[[pd.DataFrame, pd.DataFrame, int], pd.DataFrame]:
+    """Turn the saved low, middle and high changes into prices in rupees per kg."""
+
+    def method(train: pd.DataFrame, test: pd.DataFrame, days: int) -> pd.DataFrame:
+        columns = [f"{name}_{days}" for name in RANGE]
+        found = test[KEYS].merge(answers[[*KEYS, *columns]], on=KEYS, how="left")[columns]
+        found = found.set_axis(list(RANGE), axis=1).set_index(test.index)
+        return (1 + found).mul(test["base_price"].astype(float), axis=0)
 
     return method
 

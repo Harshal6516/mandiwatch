@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from mandiwatch.forecast import INPUTS, JUMP
+from mandiwatch.forecast import INPUTS, JUMP, RANGE
 
 MANDI = ["commodity_key", "market_key"]
 
@@ -94,6 +94,26 @@ def logistic(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
     return pd.concat(parts).reindex(test.index)
 
 
+def no_change(train: pd.DataFrame, test: pd.DataFrame, days: int) -> pd.DataFrame:
+    """The latest price stays. The range is how far this food moved from it before."""
+    known = train[train[f"change_{days}"].notna()]
+    moved = (1 + known[f"change_{days}"].astype(float)) / _latest(known)
+    usual = _points(moved, [known["commodity_key"]]).reindex(test["commodity_key"])
+    usual = usual.set_index(test.index).assign(middle=1.0)
+    usual["low"], usual["high"] = usual["low"].clip(upper=1), usual["high"].clip(lower=1)
+    return usual.mul(_latest(test) * test["base_price"].astype(float), axis=0)
+
+
+def past_changes(train: pd.DataFrame, test: pd.DataFrame, days: int) -> pd.DataFrame:
+    """What this food's price usually did in this month, on top of the week's average."""
+    known = train[train[f"change_{days}"].notna()]
+    moved = 1 + known[f"change_{days}"].astype(float)
+    by_month = _points(moved, [known["commodity_key"], known["date_key"].dt.month])
+    keys = pd.MultiIndex.from_arrays([test["commodity_key"], test["date_key"].dt.month])
+    usual = by_month.reindex(keys).set_index(test.index)
+    return usual.mul(test["base_price"].astype(float), axis=0)
+
+
 RULES = {
     "rise": rise,
     "already_rising": already_rising,
@@ -106,6 +126,17 @@ def _known(train: pd.DataFrame) -> pd.DataFrame:
     """Training days with a known outcome. An unknown one is not the same as no jump."""
     known = train[train["rise_14"].notna()]
     return known[[*MANDI, "date_key"]].assign(jump=known["rise_14"].astype(float) > JUMP)
+
+
+def _latest(rows: pd.DataFrame) -> pd.Series:
+    """The latest price as a share of the week's average. Unknown counts as the average."""
+    return 1 + rows["latest_against_week"].astype(float).fillna(0.0)
+
+
+def _points(moved: pd.Series, by: list[pd.Series]) -> pd.DataFrame:
+    """The 10%, 50% and 90% points of past moves in each group."""
+    found = moved.groupby(by).quantile(list(RANGE.values())).unstack()
+    return found.set_axis(list(RANGE), axis=1)
 
 
 def _food_average(known: pd.DataFrame, test: pd.DataFrame) -> pd.Series:

@@ -29,6 +29,29 @@ def jump_scores(happened: Sequence, chance: Sequence, alarm_level: float) -> dic
     }
 
 
+def range_scores(actual: Sequence, ranges: pd.DataFrame) -> dict:
+    """How often prices fall inside `low` to `high`, and how far off `middle` is.
+
+    `range_score` is the width plus ten times each miss, on average. Lower is better: it punishes
+    both ranges that are too wide to be useful and ranges that miss. Ten is the fair weight for a
+    range that should hold 8 in 10.
+    """
+    actual = np.asarray(actual, dtype=float)
+    low, middle, high = (ranges[name].to_numpy(dtype=float) for name in ("low", "middle", "high"))
+    if np.isnan([actual, low, middle, high]).any():
+        raise ValueError("Every row needs a later price and a whole range")
+    missed = np.maximum(low - actual, 0) + np.maximum(actual - high, 0)
+    return {
+        "rows": len(actual),
+        "inside": float((missed == 0).mean()),
+        "below": float((actual < low).mean()),
+        "above": float((actual > high).mean()),
+        "average_error": float(np.abs(actual - middle).mean()),
+        "width": float((high - low).mean()),
+        "range_score": float((high - low + 10 * missed).mean()),
+    }
+
+
 def block_range(
     rows: pd.DataFrame,
     score: Callable[[pd.DataFrame], float | None],

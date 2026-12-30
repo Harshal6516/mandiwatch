@@ -7,8 +7,8 @@ are kept apart: uv run --group ready_made python -m mandiwatch.evaluate --ready-
 import numpy as np
 import pandas as pd
 
-from mandiwatch.forecast import JUMP
-from mandiwatch.sarimax import HORIZONS, KEYS, RANGE
+from mandiwatch.forecast import HORIZONS, JUMP, RANGE
+from mandiwatch.sarimax import KEYS
 
 MODEL = "amazon/chronos-3-small"
 VERSION = "970fce788f2d59b637d65c748afc6e6ee580a14c"

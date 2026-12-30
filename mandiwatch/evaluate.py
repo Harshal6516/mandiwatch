@@ -48,6 +48,63 @@ def score_rows(
     return pd.concat(parts, ignore_index=True)
 
 
+def score_ranges(
+    rows: pd.DataFrame,
+    chosen: Iterable[forecast.Block],
+    methods: dict[str, Callable[[pd.DataFrame, pd.DataFrame, int], pd.DataFrame]],
+    horizons: Iterable[int] = forecast.HORIZONS,
+) -> pd.DataFrame:
+    """One row per method, days ahead, food, mandi and Monday, with the price that followed.
+
+    It uses the same rows as the jump scores, if the later price is known too.
+    """
+    parts = []
+    for block in chosen:
+        monday = rows["date_key"].isin(pd.to_datetime(block.mondays)) & rows["rise_14"].notna()
+        for days in horizons:
+            train = forecast.training_rows(rows, block, days_ahead=days)
+            test = rows[monday & rows[f"change_{days}"].notna()]
+            actual = test["base_price"].astype(float) * (1 + test[f"change_{days}"].astype(float))
+            for name, method in methods.items():
+                found = method(train, test, days)
+                if not found.index.equals(test.index):
+                    raise ValueError(f"{name} did not answer for every row")
+                part = test[["commodity_key", "market_key", "date_key"]].assign(
+                    method=name, block=block.start, days=days, actual=actual
+                )
+                parts.append(part.join(found))
+    return pd.concat(parts, ignore_index=True)
+
+
+def range_summary(scored: pd.DataFrame, by: list[str]) -> pd.DataFrame:
+    return pd.DataFrame.from_dict(
+        {
+            key: scoring.range_scores(part["actual"], part)
+            for key, part in scored.groupby(by, sort=False)
+        },
+        orient="index",
+    ).rename_axis(by)
+
+
+def practice_ranges(con: duckdb.DuckDBPyConnection, saved: Path) -> pd.DataFrame:
+    """Score every price range on 2020 to 2023. Needs the saved SARIMAX answers."""
+    rows = forecast.load_rows(con)
+    methods = {
+        "no_change": baselines.no_change,
+        "past_changes": baselines.past_changes,
+        "sarimax": sarimax.as_range(read(saved / "sarimax_practice.parquet")),
+        "lightgbm": model.price_range,
+    }
+    # The ready-made model is optional, so it is compared only if its answers were saved.
+    if (saved / "ready_made_practice.parquet").exists():
+        methods["ready_made"] = sarimax.as_range(read(saved / "ready_made_practice.parquet"))
+    names = rows[["commodity_key", "commodity"]].drop_duplicates()
+    chosen = forecast.blocks(*forecast.PRACTICE)
+    scored = score_ranges(rows, chosen, methods).merge(names, on="commodity_key")
+    write(scored, saved / "practice_ranges.parquet")
+    return scored
+
+
 def summary(scored: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     """PR-AUC for each method, next to `guessing`: the share of rows with a jump."""
     result = {}
@@ -152,6 +209,7 @@ def main() -> None:
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--practice", action="store_true", help="score every method, 2020 to 2023")
     what.add_argument("--ready-made", action="store_true", help="add the ready-made model")
+    what.add_argument("--ranges", action="store_true", help="score the price ranges")
     what.add_argument("--compare", action="store_true", help="look closer at the saved scores")
     what.add_argument("--settings", action="store_true", help="compare sizes of LightGBM")
     parser.add_argument("--reuse-sarimax", action="store_true", help="use the saved answers")
@@ -162,6 +220,10 @@ def main() -> None:
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         if options.settings:
             print(compare_settings(con).round(3).to_string())
+            return
+        if options.ranges:
+            table = range_summary(practice_ranges(con, SAVED), ["commodity", "days", "method"])
+            print(table.round(3).to_string())
             return
         if options.ready_made:
             scored = add_ready_made(con, SAVED, ready_made.load())
