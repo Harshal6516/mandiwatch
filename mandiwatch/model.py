@@ -28,8 +28,12 @@ def jump_chance(
     jump: float = JUMP,
     leaves: int = LEAVES,
     trees: int = TREES,
+    extra: tuple[str, ...] = (),
 ) -> pd.Series:
-    """The chance that the price jumps by more than `jump` within 14 days."""
+    """The chance that the price jumps by more than `jump` within 14 days.
+
+    `extra` names inputs to use on top of INPUTS.
+    """
     known = train[train["rise_14"].notna()]
     classifier = lgb.LGBMClassifier(
         n_estimators=trees,
@@ -37,11 +41,11 @@ def jump_chance(
         **SETTINGS,
     )
     classifier.fit(
-        _inputs(known),
+        _inputs(known, extra),
         known["rise_14"].astype(float) > jump,
         categorical_feature=["commodity_key"],
     )
-    return pd.Series(classifier.predict_proba(_inputs(test))[:, 1], index=test.index)
+    return pd.Series(classifier.predict_proba(_inputs(test, extra))[:, 1], index=test.index)
 
 
 def price_range(train: pd.DataFrame, test: pd.DataFrame, days: int) -> pd.DataFrame:
@@ -94,6 +98,6 @@ def widened_range(train: pd.DataFrame, test: pd.DataFrame, days: int) -> pd.Data
     return found.assign(low=found["low"] / wider, high=found["high"] * wider)
 
 
-def _inputs(rows: pd.DataFrame) -> pd.DataFrame:
+def _inputs(rows: pd.DataFrame, extra: tuple[str, ...] = ()) -> pd.DataFrame:
     """LightGBM reads missing inputs as missing, so nothing is filled in."""
-    return rows[INPUTS].astype(float).astype({"commodity_key": int})
+    return rows[[*INPUTS, *extra]].astype(float).astype({"commodity_key": int})

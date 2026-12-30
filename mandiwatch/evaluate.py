@@ -9,10 +9,12 @@ from functools import partial
 from pathlib import Path
 
 import duckdb
+import httpx
 import pandas as pd
 
-from mandiwatch import baselines, forecast, model, ready_made, sarimax, scoring
-from mandiwatch.config import DB_PATH, ROOT
+from mandiwatch import baselines, forecast, model, rain, ready_made, sarimax, scoring
+from mandiwatch.config import DB_PATH, RAW_DIR, ROOT
+from mandiwatch.fetch import Fetcher
 
 # Git ignores the data folder.
 SAVED = ROOT / "data" / "forecast"
@@ -166,6 +168,41 @@ def compare_settings(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     )
 
 
+def is_kept(scored: pd.DataFrame, old: str, new: str) -> tuple[pd.DataFrame, bool]:
+    """How much PR-AUC a new input adds, per food and year, and whether that is enough.
+
+    The rule was fixed before the test: at least two foods must each gain in at least three of the
+    four years. Otherwise a lucky year could add an input that does not help.
+    """
+    by_year = summary(scored.assign(year=scored["date_key"].dt.year), ["commodity", "year"])
+    gain = (by_year[new] - by_year[old]).unstack("year")
+    return gain, bool(((gain > 0).sum(axis=1) >= 3).sum() >= 2)
+
+
+def practice_rain(con: duckdb.DuckDBPyConnection, saved: Path) -> pd.DataFrame:
+    """Score LightGBM with and without rain on 2020 to 2023."""
+    districts = con.sql("SELECT market_key, district_name FROM dim_market").df()
+    offline = httpx.Client(transport=httpx.MockTransport(_not_downloaded))
+    fallen = rain.download(Fetcher(offline, RAW_DIR), rain.read_places(), rain.START, rain.END)
+    rows = forecast.load_rows(con)
+    joined = rows.merge(districts, on="market_key", how="left").merge(
+        rain.inputs(fallen), on=[*rain.PLACE, "date_key"], how="left"
+    )
+    methods = {
+        "lightgbm": model.jump_chance,
+        "with_rain": partial(model.jump_chance, extra=rain.INPUTS),
+    }
+    names = rows[["commodity_key", "commodity"]].drop_duplicates()
+    scored = score_rows(joined, forecast.blocks(*forecast.PRACTICE), methods)
+    scored = scored.merge(names, on="commodity_key")
+    write(scored, saved / "practice_rain.parquet")
+    return scored
+
+
+def _not_downloaded(request: httpx.Request) -> httpx.Response:
+    raise FileNotFoundError("Rain is missing. Run mandiwatch.rain first")
+
+
 def gaps(scored: pd.DataFrame, main: str = "lightgbm") -> pd.DataFrame:
     """LightGBM against every other method, per food, on all days and on quiet days."""
     found = []
@@ -211,6 +248,7 @@ def main() -> None:
     what.add_argument("--practice", action="store_true", help="score every method, 2020 to 2023")
     what.add_argument("--ready-made", action="store_true", help="add the ready-made model")
     what.add_argument("--ranges", action="store_true", help="score the price ranges")
+    what.add_argument("--rain", action="store_true", help="test whether rain helps")
     what.add_argument("--compare", action="store_true", help="look closer at the saved scores")
     what.add_argument("--settings", action="store_true", help="compare sizes of LightGBM")
     parser.add_argument("--reuse-sarimax", action="store_true", help="use the saved answers")
@@ -221,6 +259,13 @@ def main() -> None:
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         if options.settings:
             print(compare_settings(con).round(3).to_string())
+            return
+        if options.rain:
+            scored = practice_rain(con, SAVED)
+            gain, kept = is_kept(scored, "lightgbm", "with_rain")
+            print(summary(scored, ["commodity"]).round(3).to_string())
+            print(f"\nGain in PR-AUC by year\n{gain.round(3).to_string()}")
+            print(f"\nRain is {'kept' if kept else 'not kept'}")
             return
         if options.ranges:
             table = range_summary(practice_ranges(con, SAVED), ["commodity", "days", "method"])
