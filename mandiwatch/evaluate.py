@@ -27,7 +27,10 @@ QUIET = 0.10
 
 
 def score_rows(
-    rows: pd.DataFrame, chosen: Iterable[forecast.Block], methods: dict[str, Method]
+    rows: pd.DataFrame,
+    chosen: Iterable[forecast.Block],
+    methods: dict[str, Method],
+    jump: float = forecast.JUMP,
 ) -> pd.DataFrame:
     """One row per method, food, mandi and Monday. Rows with an unknown outcome are left out."""
     parts = []
@@ -42,7 +45,7 @@ def score_rows(
             part = test[["commodity_key", "market_key", "date_key"]].assign(
                 method=name,
                 block=block.start,
-                happened=test["rise_14"].astype(float) > forecast.JUMP,
+                happened=test["rise_14"].astype(float) > jump,
                 quiet=test["latest_against_week"].astype(float).fillna(0.0) < QUIET,
                 chance=chance,
             )

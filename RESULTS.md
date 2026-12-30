@@ -367,3 +367,136 @@ These notes describe the run of 26 Dec 2026.
 - **Rice is weak on page 1.** Its mandi price is above the shop price in 26.6% of city-months, so
   the varieties probably differ. Its share also falls from 100% in 2015 to 77% in 2023.
 - **None of this is what farmers receive.** A mandi price is what a buyer paid at the market.
+
+## Stage 3: the price-jump forecast
+
+A jump is a rise of over 30% above the last 7 days' average within 14 days, seen in the middle of
+3 reports in a row. Commands, in order:
+
+- `uv run python -m mandiwatch.forecast`: the table the methods learn from
+- `uv run python -m mandiwatch.evaluate --practice`, then `--ranges` and `--rain`: practice scores
+- `uv run --group ready_made python -m mandiwatch.evaluate --ready-made`: adds Chronos-3. Run it
+  after `--practice` and before `--ranges`
+- `uv run --group ready_made python -m mandiwatch.final --run`: the final test
+- `uv run python -m mandiwatch.final --report`: writes the tables below from the saved scores
+
+<!-- stage3:start -->
+### Final test
+
+Not run yet.
+
+### Practice: 2020 to 2023, where every choice was made
+
+These scores flatter the models a little, because the choices were made on them. PR-AUC for jumps over 30%, with 90% ranges.
+
+#### Practice, all days
+
+| Method | tomato | onion | potato |
+| --- | --- | --- | --- |
+| Guessing | 0.277 (5,716 rows) | 0.128 (5,744 rows) | 0.054 (5,866 rows) |
+| Price rose in the last 14 days | 0.382 (0.308 to 0.452) | 0.160 (0.106 to 0.221) | 0.064 (0.039 to 0.100) |
+| Price is above this week's average | 0.474 (0.406 to 0.540) | 0.278 (0.219 to 0.341) | 0.121 (0.087 to 0.162) |
+| Same date last year | 0.289 (0.243 to 0.342) | 0.181 (0.118 to 0.257) | 0.064 (0.051 to 0.082) |
+| Month and mandi averages | 0.420 (0.332 to 0.521) | 0.214 (0.134 to 0.307) | 0.114 (0.089 to 0.146) |
+| SARIMAX | 0.510 (0.440 to 0.576) | 0.263 (0.194 to 0.336) | 0.136 (0.103 to 0.174) |
+| Logistic regression | 0.587 (0.500 to 0.660) | 0.292 (0.210 to 0.372) | 0.186 (0.137 to 0.241) |
+| Chronos-3 (ready-made) | 0.586 (0.508 to 0.656) | 0.374 (0.276 to 0.466) | 0.181 (0.137 to 0.228) |
+| **LightGBM (the main model)** | 0.604 (0.526 to 0.671) | 0.348 (0.256 to 0.434) | 0.177 (0.130 to 0.222) |
+| Half LightGBM, half Chronos-3 | 0.630 (0.550 to 0.695) | 0.390 (0.292 to 0.483) | 0.200 (0.155 to 0.247) |
+
+#### Practice, quiet days
+
+| Method | tomato | onion | potato |
+| --- | --- | --- | --- |
+| Guessing | 0.222 (4,670 rows) | 0.104 (5,257 rows) | 0.048 (5,575 rows) |
+| Price rose in the last 14 days | 0.274 (0.224 to 0.329) | 0.121 (0.078 to 0.175) | 0.054 (0.034 to 0.090) |
+| Price is above this week's average | 0.297 (0.251 to 0.349) | 0.152 (0.108 to 0.203) | 0.076 (0.056 to 0.104) |
+| Same date last year | 0.237 (0.198 to 0.286) | 0.146 (0.096 to 0.210) | 0.057 (0.044 to 0.074) |
+| Month and mandi averages | 0.329 (0.255 to 0.423) | 0.175 (0.108 to 0.262) | 0.106 (0.082 to 0.138) |
+| SARIMAX | 0.340 (0.282 to 0.406) | 0.161 (0.116 to 0.218) | 0.100 (0.080 to 0.126) |
+| Logistic regression | 0.475 (0.399 to 0.544) | 0.215 (0.149 to 0.287) | 0.160 (0.116 to 0.213) |
+| Chronos-3 (ready-made) | 0.485 (0.418 to 0.553) | 0.312 (0.217 to 0.408) | 0.168 (0.123 to 0.230) |
+| **LightGBM (the main model)** | 0.479 (0.406 to 0.545) | 0.229 (0.158 to 0.314) | 0.132 (0.101 to 0.170) |
+| Half LightGBM, half Chronos-3 | 0.516 (0.442 to 0.586) | 0.303 (0.212 to 0.400) | 0.171 (0.129 to 0.226) |
+
+#### Practice, price ranges
+
+| Food | Days ahead | Method | Rows | Inside | Average miss of the middle | Width | Range score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tomato | 7 | SARIMAX | 5,616 | 79% (76% to 81%) | 3.62 | 11.3 | 18.7 |
+| tomato | 7 | Chronos-3 (ready-made) | 5,616 | 81% (79% to 82%) | 3.15 | 9.7 | 15.6 |
+| tomato | 7 | LightGBM, not widened | 5,616 | 77% (75% to 79%) | 3.30 | 9.5 | 16.6 |
+| tomato | 7 | Latest price stays | 5,616 | 79% (77% to 81%) | 3.58 | 11.8 | 19.7 |
+| tomato | 7 | Usual change this month | 5,616 | 78% (75% to 80%) | 3.88 | 11.9 | 20.1 |
+| tomato | 7 | **LightGBM, widened (the official range)** | 5,616 | 80% (78% to 81%) | 3.30 | 10.2 | 16.5 |
+| tomato | 14 | SARIMAX | 5,577 | 76% (73% to 79%) | 5.40 | 15.9 | 27.9 |
+| tomato | 14 | Chronos-3 (ready-made) | 5,577 | 81% (78% to 83%) | 4.53 | 13.7 | 21.9 |
+| tomato | 14 | LightGBM, not widened | 5,577 | 75% (72% to 78%) | 4.74 | 13.0 | 23.2 |
+| tomato | 14 | Latest price stays | 5,577 | 78% (75% to 81%) | 5.34 | 17.3 | 28.7 |
+| tomato | 14 | Usual change this month | 5,577 | 75% (72% to 78%) | 5.62 | 16.7 | 28.7 |
+| tomato | 14 | **LightGBM, widened (the official range)** | 5,577 | 80% (77% to 82%) | 4.74 | 14.9 | 23.0 |
+| tomato | 28 | SARIMAX | 5,502 | 73% (69% to 77%) | 8.38 | 22.9 | 43.7 |
+| tomato | 28 | Chronos-3 (ready-made) | 5,502 | 76% (72% to 80%) | 6.80 | 18.2 | 33.6 |
+| tomato | 28 | LightGBM, not widened | 5,502 | 71% (67% to 75%) | 6.94 | 17.5 | 34.5 |
+| tomato | 28 | Latest price stays | 5,502 | 76% (72% to 80%) | 8.41 | 27.9 | 46.4 |
+| tomato | 28 | Usual change this month | 5,502 | 72% (68% to 76%) | 8.48 | 23.6 | 42.8 |
+| tomato | 28 | **LightGBM, widened (the official range)** | 5,502 | 78% (74% to 82%) | 6.94 | 20.8 | 34.1 |
+| onion | 7 | SARIMAX | 5,658 | 83% (80% to 85%) | 1.98 | 6.4 | 10.5 |
+| onion | 7 | Chronos-3 (ready-made) | 5,658 | 81% (79% to 83%) | 1.77 | 5.5 | 8.8 |
+| onion | 7 | LightGBM, not widened | 5,658 | 79% (77% to 80%) | 1.83 | 5.6 | 9.7 |
+| onion | 7 | Latest price stays | 5,658 | 80% (77% to 82%) | 1.93 | 6.5 | 11.4 |
+| onion | 7 | Usual change this month | 5,658 | 78% (76% to 81%) | 2.16 | 6.9 | 11.5 |
+| onion | 7 | **LightGBM, widened (the official range)** | 5,658 | 80% (78% to 82%) | 1.83 | 5.8 | 9.7 |
+| onion | 14 | SARIMAX | 5,626 | 80% (77% to 83%) | 3.01 | 9.0 | 14.8 |
+| onion | 14 | Chronos-3 (ready-made) | 5,626 | 81% (79% to 84%) | 2.62 | 8.3 | 12.9 |
+| onion | 14 | LightGBM, not widened | 5,626 | 77% (74% to 79%) | 2.71 | 7.8 | 14.0 |
+| onion | 14 | Latest price stays | 5,626 | 79% (75% to 82%) | 2.92 | 9.4 | 16.2 |
+| onion | 14 | Usual change this month | 5,626 | 78% (75% to 81%) | 3.01 | 9.6 | 15.3 |
+| onion | 14 | **LightGBM, widened (the official range)** | 5,626 | 80% (78% to 83%) | 2.71 | 8.8 | 13.9 |
+| onion | 28 | SARIMAX | 5,559 | 76% (72% to 80%) | 4.57 | 13.1 | 20.7 |
+| onion | 28 | Chronos-3 (ready-made) | 5,559 | 79% (75% to 83%) | 3.83 | 11.9 | 18.4 |
+| onion | 28 | LightGBM, not widened | 5,559 | 76% (72% to 80%) | 3.89 | 11.4 | 19.1 |
+| onion | 28 | Latest price stays | 5,559 | 79% (74% to 83%) | 4.49 | 15.1 | 23.2 |
+| onion | 28 | Usual change this month | 5,559 | 77% (72% to 81%) | 4.28 | 13.7 | 20.6 |
+| onion | 28 | **LightGBM, widened (the official range)** | 5,559 | 81% (78% to 85%) | 3.89 | 13.2 | 19.2 |
+| potato | 7 | SARIMAX | 5,794 | 87% (84% to 89%) | 0.95 | 3.8 | 5.5 |
+| potato | 7 | Chronos-3 (ready-made) | 5,794 | 80% (78% to 81%) | 0.86 | 2.6 | 4.6 |
+| potato | 7 | LightGBM, not widened | 5,794 | 80% (79% to 82%) | 0.88 | 2.8 | 4.8 |
+| potato | 7 | Latest price stays | 5,794 | 82% (80% to 85%) | 0.93 | 3.5 | 5.9 |
+| potato | 7 | Usual change this month | 5,794 | 82% (80% to 83%) | 0.99 | 3.4 | 5.5 |
+| potato | 7 | **LightGBM, widened (the official range)** | 5,794 | 81% (79% to 82%) | 0.88 | 2.8 | 4.8 |
+| potato | 14 | SARIMAX | 5,774 | 85% (82% to 88%) | 1.43 | 5.3 | 7.8 |
+| potato | 14 | Chronos-3 (ready-made) | 5,774 | 80% (77% to 82%) | 1.27 | 3.8 | 6.6 |
+| potato | 14 | LightGBM, not widened | 5,774 | 80% (78% to 82%) | 1.29 | 3.9 | 6.8 |
+| potato | 14 | Latest price stays | 5,774 | 82% (78% to 85%) | 1.41 | 5.0 | 8.4 |
+| potato | 14 | Usual change this month | 5,774 | 81% (78% to 83%) | 1.41 | 4.7 | 7.3 |
+| potato | 14 | **LightGBM, widened (the official range)** | 5,774 | 81% (79% to 83%) | 1.29 | 4.0 | 6.8 |
+| potato | 28 | SARIMAX | 5,724 | 83% (80% to 87%) | 2.15 | 7.6 | 10.9 |
+| potato | 28 | Chronos-3 (ready-made) | 5,724 | 78% (74% to 81%) | 1.87 | 5.5 | 9.6 |
+| potato | 28 | LightGBM, not widened | 5,724 | 78% (75% to 81%) | 1.86 | 5.6 | 9.5 |
+| potato | 28 | Latest price stays | 5,724 | 81% (76% to 85%) | 2.18 | 7.5 | 12.3 |
+| potato | 28 | Usual change this month | 5,724 | 80% (77% to 83%) | 2.02 | 6.7 | 9.8 |
+| potato | 28 | **LightGBM, widened (the official range)** | 5,724 | 82% (79% to 85%) | 1.86 | 6.1 | 9.4 |
+
+#### Practice, does rain at the mandi help?
+
+Rain is not kept. The rule, fixed before the test: two foods must each gain in three of the four years.
+
+| Food | Without rain | With rain | Years with a gain |
+| --- | --- | --- | --- |
+| tomato | 0.604 | 0.601 | 1 of 4 |
+| onion | 0.348 | 0.348 | 2 of 4 |
+| potato | 0.177 | 0.173 | 0 of 4 |
+<!-- stage3:end -->
+
+### How the final test is read, written before it was run
+
+- **LightGBM is worth using for a food only if it beats the month and mandi averages** on all days
+  and on quiet days, with the whole 90% range of its lead above 0. If it wins only on all days, it
+  notices jumps that have begun, and is not a forecast.
+- **LightGBM stays the main model whatever the result.** If a rival does better, that is reported.
+- **The widened range is the official one.** It should hold about 80% of prices.
+- **Already seen before the test:** how often jumps happened in 2024 to 2026, and one simple rule
+  scored on 2019 to 2026 together. No model had been scored after 2023.
+- **Known fault, left in:** 14 forecast rows for Barabanki in January 2015 rest on prices about ten
+  times too low. They are used for learning only.

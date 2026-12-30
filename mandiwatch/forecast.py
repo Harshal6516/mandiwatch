@@ -39,7 +39,9 @@ INPUTS = [
     "is_main_harvest",
 ]
 
+# The rise that counts as a jump. The final test also reports a smaller and a bigger one.
 JUMP = 0.30
+JUMPS = (0.20, JUMP, 0.40)
 
 # How many days ahead a price is forecast, and the shares of prices that should end up lower.
 HORIZONS = (7, 14, 28)
@@ -71,6 +73,11 @@ def blocks(first: date, count: int) -> list[Block]:
 def training_rows(rows: pd.DataFrame, block: Block, days_ahead: int) -> pd.DataFrame:
     """Rows whose whole outcome, `days_ahead` days long, was over before the block starts."""
     return rows[rows["date_key"] < pd.Timestamp(block.start - timedelta(days=days_ahead))]
+
+
+def chance_name(jump: float) -> str:
+    """The column that holds the chance of a jump of this size in saved answers."""
+    return "chance" if jump == JUMP else f"chance_{round(100 * jump)}"
 
 
 def load_rows(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:

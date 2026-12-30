@@ -7,7 +7,7 @@ are kept apart: uv run --group ready_made python -m mandiwatch.evaluate --ready-
 import numpy as np
 import pandas as pd
 
-from mandiwatch.forecast import HORIZONS, JUMP, RANGE
+from mandiwatch.forecast import HORIZONS, JUMPS, RANGE, chance_name
 from mandiwatch.sarimax import KEYS
 
 MODEL = "amazon/chronos-3-small"
@@ -60,9 +60,10 @@ def forecast(pipeline, prices: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame
             **options,
         )
         for row, peak, future in zip(today.itertuples(), highest, path, strict=True):
-            limit = row.base_price * (1 + JUMP)
             answer = {name: getattr(row, name) for name in KEYS}
-            answer["chance"] = chance_above(limit, np.asarray(peak)[0, :, 0], levels)
+            for jump in JUMPS:
+                limit = row.base_price * (1 + jump)
+                answer[chance_name(jump)] = chance_above(limit, np.asarray(peak)[0, :, 0], levels)
             for days in HORIZONS:
                 # The outcome is the middle price of 3 days, so read the middle day.
                 values = np.maximum.accumulate(np.asarray(future)[0, :, days - 2])

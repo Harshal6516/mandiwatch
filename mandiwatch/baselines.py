@@ -26,9 +26,9 @@ def already_rising(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
     return test["latest_against_week"].astype(float).fillna(0.0)
 
 
-def last_year(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+def last_year(train: pd.DataFrame, test: pd.DataFrame, jump: float = JUMP) -> pd.Series:
     """The share of days within 7 days of the same date last year that a jump followed."""
-    known = _known(train)
+    known = _known(train, jump)
     # 364 days is 52 whole weeks, so the day of the week matches.
     nearby = [
         test[[*MANDI, "date_key"]].assign(
@@ -41,9 +41,9 @@ def last_year(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
     return share.fillna(_food_average(known, test))
 
 
-def averages(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+def averages(train: pd.DataFrame, test: pd.DataFrame, jump: float = JUMP) -> pd.Series:
     """How often this food jumps in this month, times how jumpy this mandi is for the food."""
-    known = _known(train)
+    known = _known(train, jump)
     usual = _food_average(known, test)
     by_month = _lookup(
         known.groupby(["commodity_key", known["date_key"].dt.month])["jump"].mean(),
@@ -59,7 +59,7 @@ def averages(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
     return (by_month * jumpiness).clip(upper=1.0)
 
 
-def logistic(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
+def logistic(train: pd.DataFrame, test: pd.DataFrame, jump: float = JUMP) -> pd.Series:
     """Logistic regression, one per food: each input gets a weight, and the weights add up.
 
     It sees the same inputs as LightGBM, plus the mandi. The month replaces the day of the year,
@@ -88,7 +88,7 @@ def logistic(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
             (OneHotEncoder(handle_unknown="ignore"), ["month", "market_key"]),
         )
         fitted = make_pipeline(columns, LogisticRegression(max_iter=2000)).fit(
-            inputs(learn), learn["rise_14"].astype(float) > JUMP
+            inputs(learn), learn["rise_14"].astype(float) > jump
         )
         parts.append(pd.Series(fitted.predict_proba(inputs(rows))[:, 1], index=rows.index))
     return pd.concat(parts).reindex(test.index)
@@ -122,10 +122,10 @@ RULES = {
 }
 
 
-def _known(train: pd.DataFrame) -> pd.DataFrame:
+def _known(train: pd.DataFrame, jump: float) -> pd.DataFrame:
     """Training days with a known outcome. An unknown one is not the same as no jump."""
     known = train[train["rise_14"].notna()]
-    return known[[*MANDI, "date_key"]].assign(jump=known["rise_14"].astype(float) > JUMP)
+    return known[[*MANDI, "date_key"]].assign(jump=known["rise_14"].astype(float) > jump)
 
 
 def _latest(rows: pd.DataFrame) -> pd.Series:

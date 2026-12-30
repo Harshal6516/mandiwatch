@@ -131,6 +131,22 @@ ends in April 2026. Tur, moong, urad and masoor end in April 2026 either way.
 Spacing differs between the two: "Kanpur(Grain)" is "Kanpur (Grain)" there. `sql/05_names.sql`
 makes them the same.
 
+## Open-Meteo: daily rain, downloaded 30 Dec 2026, tested and not used
+
+`uv run python -m mandiwatch.rain`. [Weather data by Open-Meteo.com](https://open-meteo.com/),
+CC BY 4.0, free for non-commercial use. ERA5 data, which contains modified Copernicus Climate
+Change Service information. Daily rain for the 39 districts of the forecast's mandis, 2015 to 2023,
+128,193 days, none missing. One point per district, from `seeds/mandi_place.csv`.
+
+It did not improve the forecast on 2020 to 2023, so no model uses it. The numbers are in
+`RESULTS.md`. It measures rain at the mandi, not where the crop was grown.
+
+## Chronos-3: a ready-made forecasting model, downloaded 30 Dec 2026
+
+`amazon/chronos-3-small` on Hugging Face, Apache 2.0, 311 MB, at the exact version named in
+`mandiwatch/ready_made.py`. Its makers say it saw no data after 15 January 2025, so results before
+that day may flatter it. It is a comparison and not the main model.
+
 ## Backups, not downloaded or tested
 
 - Mendeley `ds9jmxp9zy`: onion only, 2014 to 2024, with daily arrivals. CC BY 4.0. For Stage 3.

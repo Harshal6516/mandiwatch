@@ -13,7 +13,7 @@ from joblib import Parallel, delayed
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 from mandiwatch import baselines
-from mandiwatch.forecast import HORIZONS, JUMP, RANGE, Block
+from mandiwatch.forecast import HORIZONS, JUMP, JUMPS, RANGE, Block, chance_name
 
 KEYS = ["commodity_key", "market_key", "date_key"]
 YEARS_OF_PRICES = 3
@@ -66,13 +66,17 @@ def forecast_all(prices: pd.DataFrame, rows: pd.DataFrame, chosen: list[Block]) 
     return pd.concat(Parallel(n_jobs=-1)(jobs), ignore_index=True)
 
 
-def as_method(answers: pd.DataFrame) -> Callable[[pd.DataFrame, pd.DataFrame], pd.Series]:
+def as_method(
+    answers: pd.DataFrame, jump: float = JUMP
+) -> Callable[[pd.DataFrame, pd.DataFrame], pd.Series]:
     """Turn saved answers into a method for evaluate. A missing answer gets the averages."""
 
+    column = chance_name(jump)
+
     def method(train: pd.DataFrame, test: pd.DataFrame) -> pd.Series:
-        found = test[KEYS].merge(answers[[*KEYS, "chance"]], on=KEYS, how="left")
-        chance = pd.Series(found["chance"].to_numpy(dtype=float), index=test.index)
-        return chance.fillna(baselines.averages(train, test))
+        found = test[KEYS].merge(answers[[*KEYS, column]], on=KEYS, how="left")
+        chance = pd.Series(found[column].to_numpy(dtype=float), index=test.index)
+        return chance.fillna(baselines.averages(train, test, jump))
 
     return method
 
@@ -129,7 +133,8 @@ def _draw(fitted, seen: pd.Series, paths: int, rng: np.random.Generator) -> np.n
 
 def _describe(drawn: np.ndarray, base_price: float) -> dict:
     """The chance of a jump, and the price change that 10%, 50% and 90% of paths stay under."""
-    answer = {"chance": float((highest_rise(drawn[:, :14], base_price) > JUMP).mean())}
+    rise = highest_rise(drawn[:, :14], base_price)
+    answer = {chance_name(jump): float((rise > jump).mean()) for jump in JUMPS}
     for days in HORIZONS:
         change = np.median(drawn[:, days - 3 : days], axis=1) / base_price - 1
         for name, share in RANGE.items():
