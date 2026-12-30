@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-IN" data-food="tomato">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MandiWatch price replay</title>
+<meta name="description" content="Replay 80 Mondays of Indian mandi prices. Read the forecast for tomato, onion or potato, make your own call, then see what happened.">
+<meta name="theme-color" content="#b92c1b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='12' fill='%23c8321f'/%3E%3Cpath d='M16 9l-6-4 4 6-5 2 7 0 7 0-5-2 4-6z' fill='%23317a35'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the replay</a>
+
+<header class="hero">
+  <nav aria-label="Page">
+    <strong>MandiWatch</strong>
+    <span>
+      <a href="#replay">Replay</a>
+      <a href="#mandis">All mandis</a>
+      <a href="#scorecard">Scorecard</a>
+      <a href="https://github.com/Harshal6516/mandiwatch">Code</a>
+    </span>
+  </nav>
+  <div class="hero-in">
+    <div>
+      <h1>Would you have seen the price jump coming?</h1>
+      <p>Pick a Monday from 2024 or 2025. Read what the model said, make your own call, then see what the price really did.</p>
+      <div class="foods" role="group" aria-label="Food">
+        <button type="button" data-pick="tomato">Tomato</button>
+        <button type="button" data-pick="onion">Onion</button>
+        <button type="button" data-pick="potato">Potato</button>
+      </div>
+    </div>
+  </div>
+  <svg class="art tomato" viewBox="0 0 400 360" aria-hidden="true">
+    <defs>
+      <radialGradient id="t1" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ff7a58"/><stop offset=".55" stop-color="#e8412b"/><stop offset="1" stop-color="#8f1a10"/></radialGradient>
+      <clipPath id="tc"><path d="M200 92c44-26 104-22 138 18 38 44 34 122-6 172-34 42-86 60-132 60s-98-18-132-60c-40-50-44-128-6-172 34-40 94-44 138-18z"/></clipPath>
+    </defs>
+    <path d="M200 92c44-26 104-22 138 18 38 44 34 122-6 172-34 42-86 60-132 60s-98-18-132-60c-40-50-44-128-6-172 34-40 94-44 138-18z" fill="url(#t1)"/>
+    <g clip-path="url(#tc)"><path d="M200 90c-22 60-26 170-4 260M200 90c40 50 64 160 34 250" fill="none" stroke="#7d140c" stroke-opacity=".22" stroke-width="10"/><path d="M84 150c10-30 34-46 62-46-22 14-38 34-44 62-4 16-24 4-18-16z" fill="#fff" fill-opacity=".5"/></g>
+    <path d="M200 104c-14-10-40-8-66 14 6-24 18-34 36-38-18-10-38-10-60 0 22-24 48-28 72-14-2-18-10-34-24-46 26 6 40 20 46 40 8-16 20-26 40-30-10 14-14 26-14 40 26-12 50-6 68 16-22-6-40-6-56 2 20 6 32 18 36 38-26-20-54-28-78-22z" fill="#2f7d38"/>
+    <path d="M200 104c-14-10-40-8-66 14 18-26 44-34 66-30 24-4 54 4 78 38-26-20-54-28-78-22z" fill="#1d5626"/>
+  </svg>
+  <svg class="art onion" viewBox="0 0 400 360" aria-hidden="true">
+    <defs>
+      <radialGradient id="o1" cx=".36" cy=".34" r=".85"><stop offset="0" stop-color="#e58bb4"/><stop offset=".5" stop-color="#b03a74"/><stop offset="1" stop-color="#55123a"/></radialGradient>
+    </defs>
+    <path d="M150 334c6 10 2 20-6 26M176 340c2 10 0 16-2 20M204 342v18M230 340c0 8 4 14 6 20M254 334c-4 10 4 18 10 24" fill="none" stroke="#e9d3bd" stroke-width="4" stroke-linecap="round"/>
+    <path d="M196 8c4 42-6 70-52 98C78 146 48 188 56 240c8 58 68 104 146 104s138-46 146-104c8-52-24-94-88-134-46-28-54-56-46-96-8 10-14 10-18-2z" fill="url(#o1)"/>
+    <path d="M200 20c0 60-86 108-86 210 0 50 30 90 66 110M204 20c-4 70-26 120-26 210 0 50 10 90 22 112M208 20c4 70 34 110 40 200 4 50-10 92-26 120M212 16c6 60 86 104 88 206 0 48-24 90-58 112" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3.5"/>
+    <path d="M94 210c4-36 24-60 50-76-14 26-22 50-24 80-2 20-28 16-26-4z" fill="#fff" fill-opacity=".38"/>
+  </svg>
+  <svg class="art potato" viewBox="0 0 400 360" aria-hidden="true">
+    <defs>
+      <radialGradient id="p1" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="#f0cc8a"/><stop offset=".55" stop-color="#cf9a4c"/><stop offset="1" stop-color="#7d5018"/></radialGradient>
+    </defs>
+    <path d="M66 110c40-62 128-78 204-54 70 22 116 76 108 146-8 78-74 130-160 138-86 8-162-18-184-84-16-48 4-104 32-146z" fill="url(#p1)"/>
+    <g fill="none" stroke="#6d4413" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"><path d="M136 150c10 8 22 8 32 0M250 128c8 7 18 7 26 0M196 232c10 8 24 8 34 0M294 218c7 6 16 6 22 0M102 236c8 6 16 6 24 0"/></g>
+    <g fill="#6d4413" fill-opacity=".35"><circle cx="190" cy="110" r="4"/><circle cx="222" cy="176" r="3"/><circle cx="150" cy="284" r="4"/><circle cx="318" cy="160" r="4"/><circle cx="262" cy="280" r="3"/><circle cx="84" cy="180" r="3"/></g>
+    <path d="M92 130c22-32 54-46 88-48-28 12-50 30-62 54-10 18-38 10-26-6z" fill="#fff" fill-opacity=".4"/>
+  </svg>
+</header>
+
+<main>
+<section id="replay" class="band" aria-labelledby="replay-title">
+  <h2 id="replay-title" class="sr">Replay a Monday</h2>
+  <form class="controls" onsubmit="return false">
+    <label for="mandi">Mandi<select id="mandi"></select></label>
+    <div class="date">
+      <label for="monday">Forecast made on</label>
+      <div>
+        <button type="button" id="before" aria-label="One week earlier">&#8592;</button>
+        <select id="monday"></select>
+        <button type="button" id="after" aria-label="One week later">&#8594;</button>
+      </div>
+    </div>
+    <button type="button" id="random" class="solid">Random week</button>
+  </form>
+
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <div class="tool" id="tool">
+    <figure>
+      <figcaption>
+        <h3 id="chart-title">&nbsp;</h3>
+        <p id="chart-sub">&nbsp;</p>
+      </figcaption>
+      <div class="key" aria-hidden="true"><span class="k-real">Real price</span><span class="k-mid">Forecast</span><span class="k-range">8 in 10 should land here</span><span class="k-jump">Jump line</span></div>
+      <div class="plot"><svg id="chart" role="img" aria-labelledby="chart-title chart-sub"></svg><div id="tip" hidden></div></div>
+      <details><summary>See the numbers</summary><div class="scroll"><table id="numbers"></table></div></details>
+    </figure>
+
+    <aside aria-label="The forecast">
+      <div id="chance"></div>
+      <div id="why"></div>
+      <div id="call" aria-live="polite"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="mandis" class="band tint" aria-labelledby="mandis-title">
+  <div class="head">
+    <div><h2 id="mandis-title">Every mandi that Monday</h2><p id="mandis-sub"></p></div>
+    <button type="button" id="outcomes" aria-pressed="false">Show what happened</button>
+  </div>
+  <ol id="list"></ol>
+</section>
+
+<section id="scorecard" class="band" aria-labelledby="score-title">
+  <h2 id="score-title">It beats guessing. It passed our own test for potato only.</h2>
+  <p class="lede">The rule was written before the test: beat a simple table of monthly and mandi averages, on all days and also on quiet days, before a rise has begun, by more than luck could explain.</p>
+  <div id="verdicts"></div>
+
+  <div class="two">
+    <div>
+      <div class="head"><h3 id="rivals-title"></h3>
+        <div class="switch" role="group" aria-label="Days"><button type="button" data-days="all">All days</button><button type="button" data-days="quiet">Quiet days</button></div></div>
+      <p class="note">How well each method ranks the risky weeks. Further right is better. The line is where the score would land 9 times in 10.</p>
+      <div id="rivals"></div>
+    </div>
+    <div>
+      <h3 id="money-title"></h3>
+      <p class="note">A canteen buys next week's food early when the alarm goes off, and 5% of it spoils. Share of the food bill saved in 2024 and 2025, with a line for where it would land 9 times in 10.</p>
+      <div id="money"></div>
+      <p id="money-line"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" aria-labelledby="limits-title">
+  <h2 id="limits-title">What this cannot tell you</h2>
+  <ul class="limits">
+    <li><b>It is not live.</b> It replays the past. Our mandi data has gaps from September 2025 on.</li>
+    <li><b>It is not advice to buy or sell.</b> Acting on our model's alarms saved no provable money.</li>
+    <li><b>It cannot see supply.</b> It knows only past prices, the calendar and harvest months. It does not know how much reached the mandi, or about export rules.</li>
+    <li><b>A mandi price is not what the farmer keeps,</b> and it is not what a shop charges.</li>
+    <li><b>The test ran once.</b> Every choice was made on 2020 to 2023, then 80 later Mondays were scored one time.</li>
+  </ul>
+  <p class="source">Prices: Agmarknet through <a href="https://www.data.gov.in/">data.gov.in</a> and a Kaggle copy, Government Open Data License - India. A jump is a price over 30% above the week's average within 14 days, measured on the middle of three reports in a row, so one strange price does not count. All numbers and the commands behind them are in <a href="https://github.com/Harshal6516/mandiwatch/blob/main/RESULTS.md">RESULTS.md</a>.</p>
+</section>
+</main>
+<noscript><p class="problem">This page needs JavaScript to draw the prices.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

@@ -34,18 +34,35 @@ def jump_chance(
 
     `extra` names inputs to use on top of INPUTS.
     """
+    classifier = _learn(train, jump, leaves, trees, extra)
+    return pd.Series(classifier.predict_proba(_inputs(test, extra))[:, 1], index=test.index)
+
+
+def jump_reasons(train: pd.DataFrame, test: pd.DataFrame) -> pd.DataFrame:
+    """How much each input raised or lowered the chance (SHAP values, in log-odds).
+
+    `usual` is where the model starts before it looks at any input. Each row adds up to the
+    log-odds of `jump_chance`.
+    """
+    classifier = _learn(train, JUMP, LEAVES, TREES, ())
+    parts = classifier.predict_proba(_inputs(test), pred_contrib=True)
+    return pd.DataFrame(parts, columns=[*INPUTS, "usual"], index=test.index)
+
+
+def _learn(
+    train: pd.DataFrame, jump: float, leaves: int, trees: int, extra: tuple[str, ...]
+) -> lgb.LGBMClassifier:
     known = train[train["rise_14"].notna()]
     classifier = lgb.LGBMClassifier(
         n_estimators=trees,
         num_leaves=leaves,
         **SETTINGS,
     )
-    classifier.fit(
+    return classifier.fit(
         _inputs(known, extra),
         known["rise_14"].astype(float) > jump,
         categorical_feature=["commodity_key"],
     )
-    return pd.Series(classifier.predict_proba(_inputs(test, extra))[:, 1], index=test.index)
 
 
 def price_range(train: pd.DataFrame, test: pd.DataFrame, days: int) -> pd.DataFrame:
