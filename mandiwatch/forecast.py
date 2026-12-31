@@ -1,17 +1,15 @@
-"""Build the table the price-jump forecast learns from.
+"""The table the price-jump forecast learns from, and how its weeks are split.
 
-Run after mandiwatch.build: uv run python -m mandiwatch.forecast
+mandiwatch.build makes the table.
 """
 
 from dataclasses import dataclass
 from datetime import date, timedelta
-from pathlib import Path
 
 import duckdb
 import pandas as pd
 
 from mandiwatch import load
-from mandiwatch.config import DB_PATH
 
 # What a model may look at. Everything here is known on the forecast day.
 INPUTS = [
@@ -99,20 +97,3 @@ def load_prices(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
 def build(con: duckdb.DuckDBPyConnection) -> None:
     """Build forecast_mandi and forecast_row from the finished Stage 1 tables."""
     load.run_sql(con, "60_forecast.sql")
-
-
-def run(db_path: Path) -> int:
-    """Build the tables in the database file and return the number of rows."""
-    if not db_path.exists():
-        raise FileNotFoundError(f"{db_path} is missing. Run mandiwatch.build first")
-    with duckdb.connect(str(db_path)) as con:
-        build(con)
-        return con.sql("SELECT count(*) FROM forecast_row").fetchall()[0][0]
-
-
-def main() -> None:
-    print(f"Built forecast_row with {run(DB_PATH):,} rows")
-
-
-if __name__ == "__main__":
-    main()

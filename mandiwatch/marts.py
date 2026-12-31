@@ -1,9 +1,7 @@
 """Build, check and export the small tables the dashboard reads.
 
-Run after mandiwatch.build: uv run python -m mandiwatch.marts
-
-The tables are added to the database and saved as Parquet files in dashboard/data. The measured
-numbers are written to RESULTS.md.
+mandiwatch.build runs this. The tables are part of the database and are also saved as Parquet
+files in dashboard/data.
 """
 
 from datetime import date
@@ -11,10 +9,9 @@ from pathlib import Path
 
 import duckdb
 
-from mandiwatch import load, report
-from mandiwatch.config import DB_PATH, ROOT, START_DATE
+from mandiwatch import load
+from mandiwatch.config import START_DATE
 
-EXPORT_DIR = ROOT / "dashboard" / "data"
 DIMENSIONS = [
     "dim_city",
     "dim_commodity",
@@ -112,21 +109,3 @@ def export(con: duckdb.DuckDBPyConnection, out_dir: Path) -> None:
     for name in tables(con) + DIMENSIONS:
         path = (out_dir / f"{name}.parquet").as_posix().replace("'", "''")
         con.execute(f"COPY (FROM {name} ORDER BY ALL) TO '{path}' (FORMAT parquet)")
-
-
-def run(db_path: Path, out_dir: Path, results: Path) -> None:
-    if not db_path.exists():
-        raise FileNotFoundError(f"{db_path} is missing. Run mandiwatch.build first")
-    with duckdb.connect(str(db_path)) as con:
-        build(con)
-        export(con, out_dir)
-        report.write_stage2(con, results)
-
-
-def main() -> None:
-    run(DB_PATH, EXPORT_DIR, ROOT / "RESULTS.md")
-    print(f"All checks passed. Saved the tables in {EXPORT_DIR} and updated RESULTS.md")
-
-
-if __name__ == "__main__":
-    main()

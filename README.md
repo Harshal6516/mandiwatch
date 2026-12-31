@@ -110,14 +110,14 @@ uv sync
 uv run python -m mandiwatch.idp       # state prices
 uv run python -m mandiwatch.wfp       # city prices
 uv run python -m mandiwatch.kaggle    # mandi prices, about 439 MB
-uv run python -m mandiwatch.build
-uv run python -m mandiwatch.marts     # the dashboard's tables
+uv run python -m mandiwatch.build     # everything else, in one go
 ```
 
-`mandiwatch.build` takes about a minute. It builds a new `data/mandiwatch.duckdb`, checks it, and
-only then replaces the old one. If a download is unfinished, it stops and says what is missing.
-Both `build` and `marts` update their measured part of `RESULTS.md`. The notes below that part describe the original
-build.
+`mandiwatch.build` takes about two minutes. It builds a new `data/mandiwatch.duckdb` with the
+dashboard's and the forecast's tables, checks it, and only then replaces the old one. If a download is
+unfinished, or a listed mandi or a state name matches nothing, it stops and says which. Then it saves
+the dashboard's files and updates its measured parts of `RESULTS.md`. The notes below those parts
+describe the original build.
 
 Built this way, mandi prices end on 20 April 2026. The numbers above also include a fill from
 data.gov.in for later days. It is optional: put a free API key in `.env` (see `.env.example`), then
@@ -127,7 +127,6 @@ The forecast is built from the same database. On a minimal Linux, LightGBM also 
 library `libgomp1` (`sudo apt install libgomp1`).
 
 ```
-uv run python -m mandiwatch.forecast
 uv run python -m mandiwatch.evaluate --practice     # 2020 to 2023
 uv run --group ready_made python -m mandiwatch.evaluate --ready-made
 uv run python -m mandiwatch.evaluate --ranges

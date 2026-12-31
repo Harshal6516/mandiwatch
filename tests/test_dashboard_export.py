@@ -103,7 +103,7 @@ def test_steadiness_tries_every_setting_and_leaves_the_main_result(con):
 
 def test_report_has_a_section_per_page(con):
     text = report.stage2(con)
-    assert "uv run python -m mandiwatch.marts" in text
+    assert "uv run python -m mandiwatch.build" in text
     for heading in ("Page 1", "Page 2", "Page 3", "Would other limits change"):
         assert heading in text
     assert "| onion | mandi | 10 | 10 to 10 |" in text
@@ -160,12 +160,6 @@ def test_stage2_report_leaves_stage1_alone(con, tmp_path):
     assert text.startswith(first)
     assert text.endswith(f"{report.END2}\nmine\n")
     assert "\nold\n" not in text
-
-
-def test_command_needs_the_stage_1_database(tmp_path):
-    with pytest.raises(FileNotFoundError, match="mandiwatch.build"):
-        marts.run(tmp_path / "none.duckdb", tmp_path / "out", tmp_path / "RESULTS.md")
-    assert not (tmp_path / "none.duckdb").exists()
 
 
 @pytest.mark.parametrize(
