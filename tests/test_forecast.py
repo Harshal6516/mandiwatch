@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from mandiwatch import forecast
+from mandiwatch import evaluate, forecast
 
 TOMATO, ONION = 1, 2
 START = date(2021, 1, 4)
@@ -200,3 +200,50 @@ def test_other_foods_are_left_out(make_forecast):
 def test_outcomes_are_never_inputs():
     outcomes = {"rise_14", "change_7", "change_14", "change_28", "reports_next_14"}
     assert not outcomes & set(forecast.INPUTS)
+
+
+def report_varieties(con, market, days, other_on=None):
+    """One report a day of one variety, with a second variety added on `other_on`."""
+    rows = [(day, ONION, market, "Red", "FAQ") for day in days]
+    if other_on:
+        rows.append((other_on, ONION, market, "White", "FAQ"))
+    con.executemany(
+        "INSERT INTO clean_mandi_price (date, commodity_key, market_key, variety, grade)"
+        " VALUES (?, ?, ?, ?, ?)",
+        rows,
+    )
+
+
+# With 30 days from this Tuesday, only Monday 11 and 18 January have a known outcome.
+TUESDAY = date(2021, 1, 5)
+
+
+def test_jumps_are_compared_with_and_without_a_change_of_varieties(make_forecast):
+    jump = daily([10] * 7 + [14] * 3 + [10] * 20, TUESDAY)
+    con = make_forecast({(ONION, 1): jump, (ONION, 2): jump})
+    report_varieties(con, 1, jump, other_on=date(2021, 1, 6))
+    report_varieties(con, 2, jump)
+    found = evaluate.variety_changes(con).loc["onion"]
+    assert (found["changed"], found["same"]) == (1, 3)
+    assert found["jumped_changed"] == 1
+    assert found["jumped_same"] == pytest.approx(1 / 3)
+    # Mandi 2 never changed, so it is not in this fairer comparison.
+    assert found["mandis"] == 1
+    assert found["jumped_same_mandis"] == 0
+
+
+@pytest.mark.parametrize(
+    ("other_on", "changed"),
+    [
+        (date(2021, 1, 5), 1),  # the first day of the week behind 11 January
+        (date(2021, 1, 12), 2),
+        (date(2021, 1, 26), 1),  # 15 days after 11 January, 8 after 18 January
+        (date(2021, 2, 2), 0),  # 15 days after 18 January
+    ],
+)
+def test_a_change_counts_only_in_the_days_a_forecast_rests_on(make_forecast, other_on, changed):
+    days = daily([10] * 30, TUESDAY)
+    con = make_forecast({(ONION, 1): days})
+    report_varieties(con, 1, days, other_on=other_on)
+    found = evaluate.variety_changes(con).loc["onion"]
+    assert (found["changed"], found["same"]) == (changed, 2 - changed)

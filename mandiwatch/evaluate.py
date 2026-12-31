@@ -228,6 +228,62 @@ def alarms(scored: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame.from_dict(found, orient="index").rename_axis(["method", "food", "cost"])
 
 
+def variety_changes(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """How often prices jumped on practice Mondays whose reported varieties changed, or did not.
+
+    Varieties changed if the set of varieties and grades was not the same on every reporting day,
+    from the 7 days behind the forecast to the 14 days after it. `jumped_same_mandis` is the share
+    on the other Mondays of the same mandis, each mandi weighted by its Mondays with a change.
+    """
+    first, count = forecast.PRACTICE
+    return (
+        con.execute(
+            """
+        WITH sold AS (
+            SELECT commodity_key, market_key, date,
+                list_sort(list(DISTINCT (coalesce(variety, ''), coalesce(grade, '')))) AS kinds
+            FROM clean_mandi_price
+            SEMI JOIN forecast_mandi USING (commodity_key, market_key)
+            GROUP BY commodity_key, market_key, date
+        ), monday AS (
+            SELECT r.commodity_key, r.market_key, r.date_key,
+                (any_value(r.rise_14) > $jump)::INTEGER AS jumped,
+                count(DISTINCT s.kinds) > 1 AS is_changed
+            FROM forecast_row AS r
+            JOIN sold AS s ON s.commodity_key = r.commodity_key AND s.market_key = r.market_key
+                AND s.date BETWEEN r.date_key - 6 AND r.date_key + 14
+            WHERE r.rise_14 IS NOT NULL AND isodow(r.date_key) = 1
+                AND r.date_key BETWEEN $first AND $last
+            GROUP BY r.commodity_key, r.market_key, r.date_key
+        ), mandi AS (
+            SELECT commodity_key, count(*) FILTER (is_changed) AS changed,
+                count(*) FILTER (NOT is_changed) AS same,
+                coalesce(sum(jumped) FILTER (is_changed), 0) AS jumps_changed,
+                coalesce(sum(jumped) FILTER (NOT is_changed), 0) AS jumps_same
+            FROM monday GROUP BY commodity_key, market_key
+        )
+        SELECT commodity,
+            sum(changed)::INTEGER AS changed,
+            sum(same)::INTEGER AS same,
+            sum(jumps_changed) / nullif(sum(changed), 0) AS jumped_changed,
+            sum(jumps_same) / nullif(sum(same), 0) AS jumped_same,
+            count(*) FILTER (changed > 0) AS mandis,
+            sum(changed * jumps_same / same) FILTER (changed > 0 AND same > 0)
+                / sum(changed) FILTER (changed > 0 AND same > 0) AS jumped_same_mandis
+        FROM mandi JOIN dim_commodity USING (commodity_key)
+        GROUP BY commodity_key, commodity ORDER BY commodity_key
+        """,
+            {
+                "jump": forecast.JUMP,
+                "first": first,
+                "last": forecast.blocks(first, count)[-1].mondays[-1],
+            },
+        )
+        .df()
+        .set_index("commodity")
+    )
+
+
 def write(frame: pd.DataFrame, path: Path) -> None:
     duckdb.from_df(frame).write_parquet(str(path))
 
@@ -252,6 +308,9 @@ def main() -> None:
     what.add_argument("--ready-made", action="store_true", help="add the ready-made model")
     what.add_argument("--ranges", action="store_true", help="score the price ranges")
     what.add_argument("--rain", action="store_true", help="test whether rain helps")
+    what.add_argument(
+        "--varieties", action="store_true", help="compare jumps with and without a variety change"
+    )
     what.add_argument("--compare", action="store_true", help="look closer at the saved scores")
     what.add_argument("--settings", action="store_true", help="compare sizes of LightGBM")
     parser.add_argument("--reuse-sarimax", action="store_true", help="use the saved answers")
@@ -262,6 +321,9 @@ def main() -> None:
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         if options.settings:
             print(compare_settings(con).round(3).to_string())
+            return
+        if options.varieties:
+            print(variety_changes(con).round(3).to_string())
             return
         if options.rain:
             scored = practice_rain(con, SAVED)

@@ -856,6 +856,26 @@ Rain is not kept. The rule, fixed before the test: two foods must each gain in t
 | potato | 0.177 | 0.173 | 0 of 4 |
 <!-- stage3:end -->
 
+### Practice: do jumps come from a change of variety?
+
+Measured on 31 Dec 2026, after the final test, with
+`uv run python -m mandiwatch.evaluate --varieties`. A mandi's price is the middle of the varieties
+reported that day, so it can move only because other varieties came in. A Monday counts as changed if
+the varieties or grades were not the same on every reporting day, from the 7 days behind the
+forecast to the 14 days after it.
+
+| Food | Changed Mondays | Jumped | Other Mondays | Jumped | Mandis with a change | Jumped on the other Mondays of those mandis |
+| --- | --- | --- | --- | --- | --- | --- |
+| tomato | 72 | 29.2% | 5,644 | 27.7% | 6 of 30 | 31.8% |
+| onion | 182 | 17.0% | 5,562 | 12.6% | 4 of 30 | 16.7% |
+| potato | 454 | 10.1% | 5,412 | 5.0% | 13 of 30 | 6.2% |
+
+- **Potato jumps were more common when the varieties changed,** also within the same mandis: 10.1%
+  against 6.2%. Some of them may be a change of variety, not dearer potatoes.
+- **For tomato and onion the same mandis show no such gap.**
+- **This is a link, not a cause.** Varieties may also change because prices are moving. No range was
+  worked out, and the final test period was not looked at.
+
 ### How the final test is read, written before it was run
 
 - **LightGBM is worth using for a food only if it beats the month and mandi averages** on all days

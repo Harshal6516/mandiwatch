@@ -66,6 +66,10 @@ are for all days, and on those LightGBM beats the averages for all three foods.
 
 - **See supply or policy.** It does not know how much food reached the mandi, or about export bans,
   stock limits or other sudden decisions.
+- **Tell a dearer potato from a different one.** In 2020 to 2023, potato prices jumped on 10% of the
+  454 Mondays when the varieties reported had changed, against 6% of the other Mondays in the same
+  mandis. Some jumps may be a change of variety. This is a link, not proof, and its effect on the
+  potato result above was not measured.
 - **Use the weather.** Rain at the mandi was tested on 2020 to 2023 and did not help. Rain where the
   crop grows was not tested.
 - **Speak for other places or foods.** It learned from the 30 mandis per food that report most often.
