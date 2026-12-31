@@ -104,6 +104,20 @@ def load_raw(con: duckdb.DuckDBPyConnection, raw_dir: Path, seeds_dir: Path) -> 
         """,
         [files["kaggle"]],
     )
+    # Every name the file uses for our foods, so that one we do not know is noticed, not just lost.
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE raw_kaggle_name AS
+        SELECT r.State AS state, s.state_key, r.District AS district, c.commodity_key, c.commodity,
+            mandi_name(r.Market) AS mandi, min(r.Arrival_Date) AS first_day,
+            max(r.Arrival_Date) AS last_day, count(DISTINCT r.Arrival_Date) AS days
+        FROM read_parquet(?) AS r
+        JOIN seed_commodity AS c ON tidy_name(c.gov_name) = tidy_name(r.Commodity)
+        LEFT JOIN seed_gov_state AS s ON s.state = r.State
+        GROUP BY ALL
+        """,
+        [files["kaggle"]],
+    )
     con.execute(
         "CREATE OR REPLACE TABLE raw_kaggle_size AS SELECT count(*) AS rows FROM read_parquet(?)",
         [files["kaggle"]],

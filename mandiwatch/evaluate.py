@@ -1,6 +1,6 @@
 """Score every method on the same Mondays.
 
-Run after mandiwatch.forecast: uv run python -m mandiwatch.evaluate --practice
+Run after mandiwatch.build: uv run python -m mandiwatch.evaluate --practice
 """
 
 import argparse

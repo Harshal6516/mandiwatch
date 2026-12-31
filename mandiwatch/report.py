@@ -49,6 +49,26 @@ GAPS = f"""
     FROM steps
     WHERE length >= CASE source WHEN 'city' THEN 1 ELSE {GAP_DAYS} END
 """
+# Fewer days than FEWEST_DAYS under the new name are too few to call it a mandi of its own.
+RENAME_DAYS = 60
+FEWEST_DAYS = 30
+POSSIBLE_RENAMES = f"""
+    WITH named AS (
+        SELECT state_key, commodity_key, commodity, mandi, list(DISTINCT district) AS districts,
+            min(first_day)::DATE AS first_day, max(last_day)::DATE AS last_day,
+            sum(days)::INTEGER AS days
+        FROM raw_kaggle_name
+        GROUP BY ALL
+    )
+    SELECT old.commodity, old.mandi, old.last_day, new.mandi, new.first_day, new.days
+    FROM (FROM named SEMI JOIN seed_mandi USING (state_key, commodity, mandi)) AS old
+    JOIN (FROM named ANTI JOIN seed_mandi USING (state_key, commodity, mandi)) AS new
+        ON new.state_key = old.state_key AND new.commodity_key = old.commodity_key
+        AND list_has_any(new.districts, old.districts)
+        AND new.first_day BETWEEN old.last_day + 1 AND old.last_day + {RENAME_DAYS}
+    WHERE new.days >= {FEWEST_DAYS}
+    ORDER BY old.commodity_key, old.mandi, new.first_day, new.mandi
+"""
 
 
 def write_results(con: duckdb.DuckDBPyConnection, path: Path) -> None:
@@ -151,6 +171,14 @@ def stage1(con: duckdb.DuckDBPyConnection) -> str:
                         WHERE origin = 'govdata')
             )
             """,
+        ),
+        "### Mandis that may have been renamed",
+        f"A listed mandi stopped, and within {RENAME_DAYS} days a name that is not listed started"
+        " in the same district for the same food. Nothing proves they are one mandi, so they are"
+        " not joined. An empty table means there are none.",
+        table(
+            "Commodity | Listed mandi | Last price | New name | First price | Days reported",
+            POSSIBLE_RENAMES,
         ),
         "### Quality checks",
         passed,
@@ -333,7 +361,7 @@ def stage2(con: duckdb.DuckDBPyConnection) -> str:
     )
     return "\n\n".join(
         [
-            "Produced by `uv run python -m mandiwatch.marts`.",
+            "Produced by `uv run python -m mandiwatch.build`.",
             "### Page 1: mandi price as a share of the shop price, by city",
             "The median over city-months with at least 5 mandi days. An own mandi is in the city."
             " Otherwise a mandi in the same district stands in.",

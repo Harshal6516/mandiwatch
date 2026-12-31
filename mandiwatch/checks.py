@@ -14,6 +14,32 @@ FACTS = {
 }
 
 
+def unmatched_names(con: duckdb.DuckDBPyConnection) -> list[str]:
+    """States the lists do not know, and listed mandis that the mandi prices do not have.
+
+    Loading skips such rows, so they would never reach rejected_rows.
+    """
+    rows = con.sql(
+        """
+        SELECT DISTINCT 'state ' || state FROM raw_kaggle_name WHERE state_key IS NULL
+        UNION ALL
+        SELECT m.commodity || ' at ' || m.mandi || ', ' || s.state
+        FROM seed_mandi AS m
+        JOIN seed_state AS s USING (state_key)
+        ANTI JOIN raw_kaggle_name AS k ON k.state_key = m.state_key
+            AND k.commodity = m.commodity AND k.mandi = m.mandi
+        ORDER BY 1
+        """
+    )
+    return [name for (name,) in rows.fetchall()]
+
+
+def run_forecast_checks(con: duckdb.DuckDBPyConnection) -> dict[str, int]:
+    """Bad rows per check. Repeated keys are refused by the tables' primary keys."""
+    rows = con.sql("SELECT count(*) FROM forecast_row").fetchall()[0][0]
+    return {"empty_tables": int(rows == 0)}
+
+
 def run_checks(con: duckdb.DuckDBPyConnection) -> dict[str, int]:
     """Bad rows per check."""
 

@@ -47,6 +47,27 @@ Rupees per kg. `seeds/other_product.csv` lists them.
 | Kaggle: other mandis and commodities | 48,229,507 | 1,421,462 | 46,808,045 |
 | Mandi, own download: before 2015, or a day Kaggle already has | 2,358,397 | 81,509 | 2,276,888 |
 
+### Mandis that may have been renamed
+
+A listed mandi stopped, and within 60 days a name that is not listed started in the same district for the same food. Nothing proves they are one mandi, so they are not joined. An empty table means there are none.
+
+| Commodity | Listed mandi | Last price | New name | First price | Days reported |
+| --- | --- | --- | --- | --- | --- |
+| tomato | Mandi (Mandi) | 2025-11-01 | SMY Dhanotu | 2025-12-03 | 43 |
+| tomato | Mandi (Mandi) | 2025-11-01 | PMY Kangni Mandi | 2025-12-06 | 34 |
+| tomato | Mandi (Mandi) | 2025-11-01 | SMY Jogindernagar | 2025-12-08 | 36 |
+| tomato | Mandi (Mandi) | 2025-11-01 | SMY Takoli | 2025-12-11 | 38 |
+| tomato | Shimla | 2025-11-03 | SMY Rohroo | 2025-12-16 | 31 |
+| onion | Dhamnod | 2023-12-20 | Badnawar | 2023-12-27 | 410 |
+| onion | Mandi (Mandi) | 2025-10-31 | SMY Dhanotu | 2025-12-03 | 33 |
+| onion | Mandi (Mandi) | 2025-10-31 | SMY Jogindernagar | 2025-12-04 | 30 |
+| onion | Mandi (Mandi) | 2025-10-31 | SMY Takoli | 2025-12-07 | 39 |
+| onion | Sanwer | 2023-12-20 | Indore | 2023-12-21 | 625 |
+| potato | Mandi (Mandi) | 2025-11-03 | SMY Jogindernagar | 2025-12-06 | 32 |
+| potato | Mandi (Mandi) | 2025-11-03 | PMY Kangni Mandi | 2025-12-08 | 44 |
+| potato | Mandi (Mandi) | 2025-11-03 | SMY Takoli | 2025-12-08 | 41 |
+| potato | Sanwer | 2023-12-20 | Indore | 2023-12-21 | 490 |
+
 ### Quality checks
 
 | Check | Bad rows |
@@ -165,7 +186,7 @@ These notes describe the build of 26 Dec 2026. I read a sample of rejected rows 
 ## Stage 2: the dashboard tables
 
 <!-- stage2:start -->
-Produced by `uv run python -m mandiwatch.marts`.
+Produced by `uv run python -m mandiwatch.build`.
 
 ### Page 1: mandi price as a share of the shop price, by city
 
@@ -373,7 +394,7 @@ These notes describe the run of 26 Dec 2026.
 A jump is a rise of over 30% above the last 7 days' average within 14 days, seen in the middle of
 3 reports in a row. Commands, in order:
 
-- `uv run python -m mandiwatch.forecast`: the table the methods learn from
+- `uv run python -m mandiwatch.build`: the table the methods learn from
 - `uv run python -m mandiwatch.rain`: daily rain, needed by `--rain`
 - `uv run python -m mandiwatch.evaluate --practice`, then `--ranges` and `--rain`: practice scores
 - `uv run --group ready_made python -m mandiwatch.evaluate --ready-made`: adds Chronos-3. Run it
